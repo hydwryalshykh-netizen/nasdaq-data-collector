@@ -3,28 +3,31 @@ name: جمع بيانات NASDAQ اليومية
 on:
   schedule:
     # ==========================================================================
-    # ملاحظة حول التوقيت:
-    # الجدولة هنا ثابتة بمعيار UTC طوال السنة (لا تتغير أبداً، ولا حاجة لأي
-    # شرط أو منطق إضافي للتوقيت الصيفي/الشتوي). التشغيل الثابت بالساعة 22:00 UTC
-    # يعطي تلقائياً:
-    #
-    #   - أثناء EDT (التوقيت الصيفي لنيويورك، UTC-4): إغلاق السوق 4:00 مساءً
-    #     محلياً = 20:00 UTC، فالتشغيل الساعة 22:00 UTC يكون بعد الإغلاق
-    #     بساعتين بالضبط.
-    #
-    #   - أثناء EST (التوقيت الشتوي لنيويورك، UTC-5): إغلاق السوق 4:00 مساءً
-    #     محلياً = 21:00 UTC، فنفس التشغيل الساعة 22:00 UTC يكون بعد الإغلاق
-    #     بساعة واحدة بالضبط.
-    #
-    # هذا الفرق (ساعتين صيفاً / ساعة شتاءً) هو المطلوب بالضبط، وينتج تلقائياً
-    # من ثبات رقم الـ cron بمعيار UTC — بدون أي حاجة لتعديل الجدولة موسمياً.
+    # التوقيت: كله بتوقيت نيويورك (سوق أمريكي) وليس توقيت العراق.
+    # السوق يعمل 23 ساعة ويتوقف ساعة واحدة 20:00–21:00 نيويورك، ويبدأ العمل بعد الإغلاق بـ 15 دقيقة = 20:15 نيويورك.
+    # GitHub يجدول بـ UTC فقط، لذلك مُشغِّلان (صيفي/شتوي) والبوابة market_clock.py gate تقرّر بتوقيت نيويورك الفعلي:
+    #   - 00:15 UTC = 20:15 نيويورك صيفاً (EDT)      - 01:15 UTC = 20:15 نيويورك شتاءً (EST)
+    # (يوم نيويورك الاثنين–الجمعة = يوم UTC الثلاثاء–السبت لأن 20:15 نيويورك تقع بعد منتصف الليل UTC)
+    # أحد المُشغِّلين فقط يمرّ فعلياً؛ والآخر يتوقف عند البوابة.
     # ==========================================================================
-    - cron: '0 22 * * 1-5'   # ثابتة طوال السنة: بعد الإغلاق بساعتين صيفاً / ساعة شتاءً
-  workflow_dispatch:          # يسمح بالتشغيل اليدوي أيضاً عند الحاجة للاختبار
+    - cron: '15 0 * * 2-6'
+    - cron: '15 1 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "تشغيل إجباري يتجاوز بوابة الوقت واليوم (للاختبار)؟ (true/false)"
+        required: false
+        default: "false"
+
+# تشغيل واحد في كل مرة (مع باقي workflows التي تكتب في المستودع) حتى لا تتعارض الـ commits
+concurrency:
+  group: nasdaq-repo-writes
+  cancel-in-progress: false
 
 jobs:
   collect-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
 
     steps:
       - name: تحميل المستودع
@@ -36,32 +39,56 @@ jobs:
           python-version: '3.11'
 
       - name: تثبيت المكتبات المطلوبة
-        run: pip install requests
+        run: pip install requests numpy pandas openpyxl
 
-      - name: جلب قائمة رموز NASDAQ الحالية (يتضمن أي شركة جديدة/محذوفة تلقائياً)
+      - name: بوابة الوقت (توقيت نيويورك) وتثبيت تاريخ التداول
+        id: gate
+        run: python scripts/market_clock.py gate ${{ inputs.force == 'true' && '--force' || '' }}
+
+      - name: جلب قائمة رموز NASDAQ/NYSE (لقطة الحجم بعد الإغلاق)
+        if: steps.gate.outputs.run == 'true'
         run: python scripts/fetch-nasdaq-symbols.py
 
-      - name: جلب بيانات OHLC الكاملة من Finnhub لكل الرموز
+      - name: "المحرك الأول: القائمة الأولى (حجم ≥ 1M) — جلب وRSI وتنبيهات تيليجرام"
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true        # فشله لا يمنع جمع السوق كاملاً
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MARKET_DATE: ${{ steps.gate.outputs.market_date }}
+        run: python scripts/liquid-daily.py
+
+      - name: "المحرك الثاني: جمع كل السوق من Finnhub (قد يطول ساعات)"
+        if: steps.gate.outputs.run == 'true'
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          MARKET_DATE: ${{ steps.gate.outputs.market_date }}
         run: python scripts/fetch-finnhub-ohlc.py
 
       - name: دمج البيانات وتحديث الأرشيف وتنظيف الملفات القديمة
+        if: steps.gate.outputs.run == 'true'
+        env:
+          MARKET_DATE: ${{ steps.gate.outputs.market_date }}
         run: python scripts/merge-and-cleanup.py
 
-      - name: تحديث RSI وإرسال التنبيهات والقائمة إلى تيليجرام
-        continue-on-error: true   # إذا فشل هذا الخطوة تُحفظ بيانات اليوم كالمعتاد
+      - name: تحديث RSI لكل السوق (والقائمة المركزية الشهرية)
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          pip install numpy pandas openpyxl requests
-          python scripts/update-rsi.py
+          MARKET_DATE: ${{ steps.gate.outputs.market_date }}
+        run: python scripts/update-rsi.py
 
-      - name: حفظ التحديثات بالمستودع
+      - name: حفظ التحديثات بالمستودع (يُنفَّذ حتى لو فشلت خطوة وسطى، فلا يضيع ما اكتمل)
+        if: always() && steps.gate.outputs.run == 'true'
         run: |
           git config user.name "GitHub Actions Bot"
           git config user.email "actions@github.com"
-          git add daily-data/ latest.json symbols-reference.json rsi-state.json
-          git commit -m "تحديث بيانات $(date +'%Y-%m-%d')" || echo "لا توجد تغييرات جديدة لحفظها"
+          for p in daily-data latest.json symbols-reference.json rsi-state.json liquid-list.json; do
+            if [ -e "$p" ]; then git add "$p"; fi
+          done
+          git commit -m "تحديث بيانات ${{ steps.gate.outputs.market_date }}" || echo "لا توجد تغييرات جديدة لحفظها"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push

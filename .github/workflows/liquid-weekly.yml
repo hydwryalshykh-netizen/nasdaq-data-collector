@@ -1,0 +1,41 @@
+name: تحديث القائمة الأولى (أسبوعي — الأحد)
+
+on:
+  schedule:
+    # الأحد 17:00 UTC = 12:00 ظهراً شتاءً / 1:00 ظهراً صيفاً بتوقيت نيويورك — أي الأحد في نيويورك بالحالتين (عطلة السوق)
+    - cron: '0 17 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: nasdaq-repo-writes
+  cancel-in-progress: false
+
+jobs:
+  build-liquid-list:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تحميل المستودع
+        uses: actions/checkout@v4
+
+      - name: إعداد بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: تثبيت المكتبات
+        run: pip install requests numpy pandas openpyxl
+
+      - name: "بناء القائمة الأولى (الحجم ≥ 1M في كل يوم من آخر 30 يوم تداول)"
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/build-liquid-list.py
+
+      - name: حفظ القائمة بالمستودع
+        run: |
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add liquid-list.json
+          git commit -m "تحديث القائمة الأولى (أسبوعي)" || echo "لا توجد تغييرات جديدة لحفظها"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push

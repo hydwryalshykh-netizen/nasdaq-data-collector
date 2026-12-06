@@ -1,0 +1,55 @@
+name: اختبار المحرك الأول يدوياً (القائمة الأولى)
+
+on:
+  workflow_dispatch:
+    inputs:
+      market_date:
+        description: "تاريخ آخر يوم تداول بتوقيت نيويورك (مثال 2026-12-04)"
+        required: true
+      save:
+        description: "هل تحفظ rsi-state.json وliquid-list.json؟ (false = اختبار فقط)"
+        required: true
+        default: "false"
+
+concurrency:
+  group: nasdaq-repo-writes
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  liquid:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تحميل المستودع
+        uses: actions/checkout@v4
+
+      - name: إعداد بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: تثبيت المكتبات
+        run: pip install requests numpy pandas openpyxl
+
+      - name: المحرك الأول (القائمة الأولى) بتاريخ محدد
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MARKET_DATE: ${{ inputs.market_date }}
+          FORCE: "1"
+        run: python scripts/liquid-daily.py
+
+      - name: حفظ (فقط إذا save = true)
+        if: ${{ inputs.save == 'true' }}
+        run: |
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          for p in rsi-state.json liquid-list.json; do
+            if [ -e "$p" ]; then git add "$p"; fi
+          done
+          git commit -m "اختبار يدوي للقائمة الأولى ${{ inputs.market_date }}" || echo "لا توجد تغييرات جديدة لحفظها"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push
