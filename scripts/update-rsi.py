@@ -8,6 +8,8 @@ import os, sys, json, glob, datetime as dt
 import requests
 from rsi_engine import advance, N, norm_symbol, zone
 from rsi_report import rows, write_list_xlsx
+import market_clock as MC
+from collections import Counter
 
 ROOT = os.environ.get('REPO_ROOT', '.')
 P = lambda *a: os.path.join(ROOT, *a)
@@ -28,11 +30,12 @@ def new_state(rec, date):
     c = float(rec['close']); v = num(rec.get('volume')) or 0.0
     return {'last_close': c, 'last_date': date, 'median_volume': v, 'dv10': [c * v] if v else [], 'splits': [], 'pending': [c]}
 
-def apply_day(state, date, records, pcs=None):
+def apply_day(state, date, records, pcs=None, skip=None):
     n = new = 0
     for rec in records:
         sym = norm_symbol(rec['symbol']) if rec.get('symbol') else None; s = state.get(sym)
         if not sym or not traded(rec, s): continue
+        if skip and sym in skip: continue          # سعره من الجلسة الجديدة (بعد 21:00 نيويورك): يُسدّ غداً بـ previous_close
         c = float(rec['close']); v = num(rec.get('volume'))
         if s is None:
             state[sym] = new_state(rec, date); new += 1; continue
@@ -86,17 +89,22 @@ def months_between(a, b):   # 'YYYY-MM'
 
 def main():
     state = json.load(open(STATE, encoding='utf-8')); meta = state.pop('__meta__', {})
-    base = max(s['last_date'] for s in state.values())
+    # خط أساس الاستعادة = آخر يوم دُمج في الجمع الكامل. لا نستعمل أكبر تاريخ في الحالة لأن القائمة الأولى (liquid-daily) تُقدِّم أسهمها لليوم نفسه قبل الجمع الكامل.
+    base = meta.get('full_date') or Counter(s['last_date'] for s in state.values()).most_common(1)[0][0]
     files = sorted(f for f in glob.glob(os.path.join(DAILY, '*.json')) if os.path.basename(f)[:-5] > base)
     print(f'آخر يوم في الحالة: {base} | أيام جديدة للدمج: {len(files)}')
-    pcs = {}
+    pcs = {}; late = set()
     if os.path.exists(OHLC):
         o = json.load(open(OHLC, encoding='utf-8')).get('ohlc_data', {})
         pcs = {norm_symbol(k): v.get('previous_close') for k, v in o.items() if v.get('previous_close')}
+        last_file_date = os.path.basename(files[-1])[:-5] if files else None
+        if last_file_date: late = {norm_symbol(k) for k, v in o.items() if MC.is_new_session(v.get('timestamp'), last_file_date)}
+        if late: print(f'أسهم سعرها من الجلسة الجديدة (بعد 21:00 نيويورك) — تُتجاوز اليوم: {len(late)}')
     for i, f in enumerate(files):
         d = json.load(open(f, encoding='utf-8')); date = d['date']
-        n, new = apply_day(state, date, d['records'], pcs if i == len(files) - 1 else None)   # previous_close متاح ليوم التشغيل فقط
+        n, new = apply_day(state, date, d['records'], pcs if i == len(files) - 1 else None, late if i == len(files) - 1 else None)   # previous_close متاح ليوم التشغيل فقط
         print(f'  {date}: دُمج {n} سهم، جديد {new}')
+    if files: meta['full_date'] = os.path.basename(files[-1])[:-5]
     last = max(s['last_date'] for s in state.values())
     # القائمة المركزية: شهرياً (أول تشغيل في الشهر) أو عند الطلب SEND_LIST=1. أول تشغيل بلا سجل لا يرسلها (يُفترض أنها وصلتك).
     every = int(os.environ.get('LIST_EVERY_MONTHS', '1')); month = last[:7]
@@ -107,17 +115,12 @@ def main():
     print(f'نطاق التنبيهات: {len(universe) if universe else "الكل"} سهم من {src} | أسهم القائمة داخله: {sum(1 for t in state if universe and t in universe)}')
     no_zone = sum(1 for t, s in live.items() if (not universe or t in universe) and zone(s)[0] is None)
     print(f'أسهم داخل النطاق بلا منطقة صفراء (تُقيَّم بمنطقة تقديرية في الأقسام 4–7): {no_zone}')
-    # --- (أ) قائمة السيولة المستقلة (حجم قوي): تُحسب أولاً لأن فلترها يُطبَّق أيضاً على المحركات السبعة
-    liq = None; liq_err = None; liquid_set = None
+    # --- (أ) القائمة الأولى (حجم ≥ 1M كل يوم لـ 30 يوماً): يرسلها liquid-daily.py في 20:15 نيويورك. هنا نقرأ عضويتها فقط لتصفية المحركات القديمة.
+    liquid_set = None
     try:
-        import alert_liquid
-        try:
-            df_all, df_al = alert_liquid.run(state, universe, last, DAILY)
-            liq = (df_all, df_al); liquid_set = alert_liquid.LIQUID_SET
-        except Exception as e:
-            liq_err = f'❌ فشلت قائمة السيولة: alert_liquid.py — {type(e).__name__}: {e}'; print(liq_err)
-    except ImportError:
-        alert_liquid = None; print('alert_liquid.py غير موجود — تم تخطي قائمة السيولة وفلتر الحجم')
+        ll = json.load(open(P('liquid-list.json'), encoding='utf-8'))
+        if ll.get('symbols'): liquid_set = {norm_symbol(x) for x in ll['symbols']}
+    except Exception: pass
     # --- (ب) المحركات السبعة القديمة: اختيارية، وتُصفّى بشرط الحجم القوي (متوسط ≥ 1M وليس طفرة يوم واحد)
     try:
         results, failed = run_all_engines(state, universe, last); legacy = True
@@ -132,26 +135,12 @@ def main():
         out = P('rsi-alerts.xlsx'); cnt = write_alerts_xlsx(out, results)
         total = sum(len(r[2]) for r in results if not r[3])
         line = ' | '.join(f'{k}: {"❌" if v is None else v}' for k, v in cnt.items())
-        flt = ' (حجم قوي فقط: متوسط ≥ 1M و5 من آخر 7 أيام ≥ 1M)' if liquid_set is not None else ' ⚠️ فلتر الحجم غير مطبَّق'
+        flt = ' (القائمة الأولى فقط: حجم ≥ 1M في كل يوم لـ 30 يوماً)' if liquid_set is not None else ' ⚠️ فلتر الحجم غير مطبَّق (liquid-list.json غير موجود)'
         caption = f'📊 تنبيهات RSI — {last}\nالمجموع: {total} (NASDAQ + NYSE){flt}\n{line}'
         if failed: caption += '\n❌ محركات فشلت:\n' + '\n'.join(failed)
         print(caption)
         if total or failed: tg_file(out, caption)
         else: tg_text(f'📊 RSI {last} — لا توجد تنبيهات اليوم.{flt}')
-    # --- (ج) إرسال ملف قائمة السيولة
-    if liq_err: tg_text(liq_err)
-    if liq is not None:
-        df_all, df_al = liq
-        try:
-            lp = P('rsi-liquid.xlsx'); alert_liquid.write_xlsx(lp, df_all, df_al)
-            lv = df_al['درجة_التأكيد'].value_counts().to_dict() if len(df_al) else {}
-            cap = (f'📊 قائمة السيولة (متوسط ≥ 1M و5 من آخر 7 أيام ≥ 1M) — {last}\nالأسهم القوية التداول: {len(df_all):,}\n'
-                   f'أصفر أدنى - اقتراب (≤5 نقاط) أو أقل: {len(df_al)}' + (' — ' + ' | '.join(f'{k}: {v}' for k, v in lv.items()) if lv else ''))
-            miss = alert_liquid.INFO.get('missing_days') or []
-            if miss: cap += '\n⚠️ أيام ناقصة في daily-data (تُحرِّف RSI قليلاً): ' + ' ، '.join(miss[-5:])
-            print(cap); tg_file(lp, cap)
-        except Exception as e:
-            msg = f'❌ فشلت كتابة قائمة السيولة: alert_liquid.py — {type(e).__name__}: {e}'; print(msg); tg_text(msg)
     if send_list:
         df = rows(state); lst = P('rsi-list.xlsx'); write_list_xlsx(lst, df)
         tg_file(lst, f'📋 القائمة المركزية — {last} ({len(df):,} سهم، كل السوق الأمريكي)')

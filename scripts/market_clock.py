@@ -1,0 +1,62 @@
+"""
+market_clock.py — ساعة السوق الأمريكي (كل شيء بتوقيت نيويورك، وليس توقيت العراق ولا UTC).
+الجلسة 23 ساعة وتتوقف ساعة واحدة 20:00–21:00 نيويورك؛ يبدأ العمل بعد الإغلاق بـ 15 دقيقة = 20:15 نيويورك.
+GitHub Actions يجدول بـ UTC فقط، لذلك نضع مُشغِّلين (صيفي/شتوي) والبوابة gate تقرّر بتوقيت نيويورك الفعلي أيهما يعمل:
+    20:15 EDT = 00:15 UTC   |   20:15 EST = 01:15 UTC     (التوقيت الصيفي يتغير في الأحد الثاني من مارس والأول من نوفمبر)
+الاستعمال في الـ workflow:   python scripts/market_clock.py gate [--force]     ← يكتب run=true/false و market_date في GITHUB_OUTPUT
+"""
+import os, sys
+from datetime import datetime, date, time
+from zoneinfo import ZoneInfo
+
+NY = ZoneInfo('America/New_York')
+REOPEN = time(21, 0)                               # بداية جلسة اليوم التالي بعد توقف 20:00–21:00
+RUN_FROM, RUN_TO = time(20, 10), time(21, 40)     # نافذة التشغيل بعد إغلاق 20:00 (تتسع لتأخر GitHub في الجدولة)
+HOLIDAYS = {
+    # 2026 (من merge-and-cleanup.py)
+    '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+    # 2027 (تقويم NYSE المعلَن — يُرجى التحقق منه)
+    '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24',
+}
+
+def ny_now(): return datetime.now(NY)
+
+def is_trading_day(d):
+    d = date.fromisoformat(d) if isinstance(d, str) else d
+    return d.weekday() < 5 and d.isoformat() not in HOLIDAYS
+
+def market_date(now=None):
+    """تاريخ يوم التداول = تاريخ نيويورك لحظة بدء التشغيل (يُثبَّت مرة واحدة ويمرَّر لكل الخطوات، فلا يتغير إن امتد الجمع لما بعد منتصف الليل)."""
+    return (now or ny_now()).date().isoformat()
+
+def is_new_session(ts, market_date):
+    """هل آخر صفقة في السعر المجلوب (timestamp من Finnhub) حدثت بعد 21:00 نيويورك من يوم التداول؟
+    إن كان نعم فالسعر من الجلسة الجديدة وليس إغلاق اليوم — فيُتجاوز اليوم ويُسدّ غداً بـ previous_close."""
+    if not ts: return False
+    t = datetime.fromtimestamp(ts, NY)
+    return t.date().isoformat() > market_date or (t.date().isoformat() == market_date and t.time() >= REOPEN)
+
+def gate(now=None, daily_dir='daily-data', force=False):
+    """يرجع (run: bool, market_date: str, reason: str)."""
+    now = now or ny_now(); d = market_date(now)
+    if force: return True, d, 'تشغيل يدوي إجباري'
+    if not is_trading_day(now.date()): return False, d, f'{d} ليس يوم تداول (عطلة أسبوعية/رسمية) بتوقيت نيويورك'
+    t = now.time()
+    if t < RUN_FROM: return False, d, f'الوقت {t.strftime("%H:%M")} نيويورك قبل نافذة التشغيل ({RUN_FROM.strftime("%H:%M")}) — المُشغِّل الآخر (صيفي/شتوي) هو المقصود'
+    if t > RUN_TO: return False, d, f'الوقت {t.strftime("%H:%M")} نيويورك بعد نافذة التشغيل ({RUN_TO.strftime("%H:%M")})'
+    if os.path.exists(os.path.join(daily_dir, f'{d}.json')): return False, d, f'بيانات {d} موجودة مسبقاً (اكتمل تشغيل اليوم)'
+    return True, d, f'{d} {t.strftime("%H:%M")} نيويورك: داخل نافذة التشغيل'
+
+def _out(k, v):
+    p = os.environ.get('GITHUB_OUTPUT')
+    if p: open(p, 'a').write(f'{k}={v}\n')
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'gate'
+    if cmd == 'date': print(market_date()); return
+    force = '--force' in sys.argv or os.environ.get('FORCE') == '1'
+    run, d, why = gate(force=force)
+    print(f'[{ny_now().isoformat()}] gate: run={run} market_date={d} — {why}')
+    _out('run', 'true' if run else 'false'); _out('market_date', d)
+
+if __name__ == '__main__': main()

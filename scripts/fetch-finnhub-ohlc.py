@@ -16,6 +16,7 @@ FINNHUB_API_KEY = os.environ.get("FINNHUB_API_KEY")
 
 SYMBOLS_FILE = "symbols-reference.json"
 OUTPUT_FILE = "ohlc-data-today.json"
+PREFETCHED_FILE = "ohlc-data-liquid.json"   # أسعار القائمة الأولى (جلبها liquid-daily.py داخل توقف السوق 20:00–21:00 نيويورك)
 
 DELAY_BETWEEN_REQUESTS_SECONDS = 1.05
 
@@ -34,6 +35,22 @@ def load_symbols():
         data = json.load(f)
 
     return data["symbols"]
+
+
+def load_prefetched():
+    """أسعار القائمة الأولى المجلوبة اليوم داخل توقف السوق: تُستعمل كما هي ولا تُجلب ثانية
+    (جلبها بعد 21:00 نيويورك قد يعطي سعر الجلسة الجديدة). تُتجاهل إن كانت من يوم آخر."""
+    if not os.path.exists(PREFETCHED_FILE):
+        return {}
+    try:
+        with open(PREFETCHED_FILE, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except Exception:
+        return {}
+    market_date = os.environ.get("MARKET_DATE")
+    if market_date and data.get("market_date") != market_date:
+        return {}
+    return data.get("ohlc_data", {})
 
 
 def fetch_ohlc_for_symbol(symbol):
@@ -87,9 +104,15 @@ def main():
     results = {}
     success_count = 0
     fail_count = 0
+    prefetched = load_prefetched()
+    print(f"أسهم القائمة الأولى المجلوبة مسبقاً (تُتجاوز): {len(prefetched)}")
 
     for index, symbol_entry in enumerate(symbols_data, start=1):
         symbol = symbol_entry["symbol"]
+        if symbol in prefetched:
+            results[symbol] = prefetched[symbol]
+            success_count += 1
+            continue
         ohlc = fetch_ohlc_for_symbol(symbol)
 
         if ohlc is not None:

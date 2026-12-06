@@ -59,6 +59,13 @@ NASDAQ_HOLIDAYS_2026 = {
     "2026-12-25",  # Christmas Day
 }
 
+# عطلات 2027 (تقويم NYSE المعلَن — يُرجى التحقق منها)
+NASDAQ_HOLIDAYS_2027 = {
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
+    "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+}
+NASDAQ_HOLIDAYS = NASDAQ_HOLIDAYS_2026 | NASDAQ_HOLIDAYS_2027
+
 
 def load_json_file(filepath):
     if not os.path.exists(filepath):
@@ -77,9 +84,16 @@ def get_market_date():
     يرفض (raise) إن كان اليوم الحالي بتوقيت نيويورك ليس يوم تداول (سبت/أحد
     أو عطلة رسمية)، بدل أن يكتب بصمت بيانات قديمة تحت تاريخ خاطئ.
     """
-    now_ny = datetime.now(NY_TZ)
-    date_str = now_ny.strftime("%Y-%m-%d")
-    weekday = now_ny.weekday()  # الاثنين=0 ... الأحد=6
+    # التاريخ يُثبَّت مرة واحدة عند بدء التشغيل ويمرَّر عبر MARKET_DATE: الجمع الكامل قد يمتد لساعات
+    # بعد منتصف الليل بتوقيت نيويورك، فلو حُسب التاريخ هنا لحظة الدمج لسُجّل خطأً (أو رُفض يوم الجمعة لأنه صار سبتاً).
+    env_date = os.environ.get("MARKET_DATE")
+    if env_date:
+        date_str = datetime.strptime(env_date, "%Y-%m-%d").strftime("%Y-%m-%d")
+        weekday = datetime.strptime(date_str, "%Y-%m-%d").weekday()
+    else:
+        now_ny = datetime.now(NY_TZ)
+        date_str = now_ny.strftime("%Y-%m-%d")
+        weekday = now_ny.weekday()  # الاثنين=0 ... الأحد=6
 
     if weekday >= 5:
         raise RuntimeError(
@@ -88,7 +102,7 @@ def get_market_date():
             f"لن يُكتب أي ملف لتجنب تسجيل بيانات قديمة بتاريخ خاطئ."
         )
 
-    if date_str in NASDAQ_HOLIDAYS_2026:
+    if date_str in NASDAQ_HOLIDAYS:
         raise RuntimeError(
             f"تاريخ اليوم {date_str} هو عطلة NASDAQ رسمية معروفة. لا يوجد "
             f"تداول، لن يُكتب أي ملف لتجنب تسجيل بيانات قديمة بتاريخ خاطئ."
