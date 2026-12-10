@@ -1,4 +1,4 @@
-name: جمع بيانات NASDAQ اليومية
+Name: جمع بيانات NASDAQ اليومية
 
 on:
   schedule:
@@ -17,6 +17,10 @@ on:
         description: "تشغيل إجباري يتجاوز بوابة الوقت واليوم (للاختبار)؟ (true/false)"
         required: false
         default: "false"
+      market_date:
+        description: "تاريخ الجلسة يدوياً بصيغة YYYY-MM-DD (اتركه فارغاً ليُحسب تلقائياً)"
+        required: false
+        default: ""
 
 # تشغيل واحد في كل مرة (مع باقي workflows التي تكتب في المستودع) حتى لا تتعارض الـ commits
 concurrency:
@@ -42,6 +46,8 @@ jobs:
 
       - name: بوابة الوقت (توقيت نيويورك) وتثبيت تاريخ التداول
         id: gate
+        env:
+          CUSTOM_MARKET_DATE: ${{ inputs.market_date }}
         run: python scripts/market_clock.py gate ${{ inputs.force == 'true' && '--force' || '' }}
 
       - name: جلب قائمة رموز NASDAQ/NYSE (لقطة الحجم بعد الإغلاق)
