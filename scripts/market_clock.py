@@ -46,11 +46,20 @@ def is_new_session(ts, market_date):
     t = datetime.fromtimestamp(ts, NY)
     return t.date().isoformat() > market_date or (t.date().isoformat() == market_date and t.time() >= REOPEN)
 
+def _parse_override_date(raw_date):
+    s = (raw_date or '').strip()
+    if not s:
+        return None
+    parts = s.split('-')
+    if len(parts) == 3 and len(parts[0]) == 2 and len(parts[2]) == 4:
+        s = f"{parts[2]}-{parts[1]}-{parts[0]}"
+    return date.fromisoformat(s).isoformat()
+
 def gate(now=None, daily_dir='daily-data', force=False, override_date=None):
     """يرجع (run: bool, market_date: str, reason: str)."""
     now = now or ny_now()
     if override_date:
-        d = date.fromisoformat(override_date.strip()).isoformat()
+        d = _parse_override_date(override_date)
         return True, d, f'تشغيل يدوي بتاريخ محدد ({d})'
     if force:
         d = last_closed_trading_day(now)
