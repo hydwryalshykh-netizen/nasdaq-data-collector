@@ -1,4 +1,4 @@
-Name: جمع بيانات NASDAQ اليومية
+name: جمع بيانات NASDAQ اليومية
 
 on:
   schedule:
