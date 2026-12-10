@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-10T06:43:30.065545",
-  "total_symbols": 7026,
+  "fetched_at": "2026-12-10T11:57:53.931697",
+  "total_symbols": 7023,
   "symbols": [
     {
       "symbol": "AACG",
@@ -36949,19 +36949,6 @@
       "industry": "Biotechnology: Pharmaceutical Preparations"
     },
     {
-      "symbol": "OMEX",
-      "name": "Odyssey Marine Exploration Inc. Common Stock",
-      "last_sale": 12.63,
-      "net_change": "0.25",
-      "change_percent": 2.019,
-      "market_cap": 29649784.0,
-      "country": "United States",
-      "ipo_year": "",
-      "volume": 57954,
-      "sector": "Consumer Discretionary",
-      "industry": "Marine Transportation"
-    },
-    {
       "symbol": "OMSE",
       "name": "OMS Energy Technologies Inc. Ordinary Shares",
       "last_sale": 4.65,
@@ -42860,8 +42847,8 @@
       "country": "Hong Kong",
       "ipo_year": "2024",
       "volume": 32443,
-      "sector": null,
-      "industry": null
+      "sector": "Finance",
+      "industry": "Real Estate"
     },
     {
       "symbol": "RIVN",
@@ -43434,19 +43421,6 @@
       "volume": 76551,
       "sector": "Technology",
       "industry": "Computer Software: Prepackaged Software"
-    },
-    {
-      "symbol": "RPID",
-      "name": "Rapid Micro Biosystems Inc. Class A Common Stock",
-      "last_sale": 0.75,
-      "net_change": "0.0065",
-      "change_percent": 0.874,
-      "market_cap": 38131736.0,
-      "country": "",
-      "ipo_year": "",
-      "volume": 1056982,
-      "sector": "Industrials",
-      "industry": "Biotechnology: Laboratory Analytical Instruments"
     },
     {
       "symbol": "RPRX",
@@ -49065,19 +49039,6 @@
       "industry": "Savings Institutions"
     },
     {
-      "symbol": "TGHL",
-      "name": "The GrowHub Limited Class A Ordinary Shares",
-      "last_sale": 0.5704,
-      "net_change": "-0.6796",
-      "change_percent": -54.368,
-      "market_cap": 2812061.0,
-      "country": "",
-      "ipo_year": "",
-      "volume": 2896203,
-      "sector": "Technology",
-      "industry": "EDP Services"
-    },
-    {
       "symbol": "TGTX",
       "name": "TG Therapeutics Inc. Common Stock",
       "last_sale": 69.74,
@@ -49516,8 +49477,8 @@
       "country": "United States",
       "ipo_year": "",
       "volume": 89915,
-      "sector": null,
-      "industry": null
+      "sector": "Health Care",
+      "industry": "Biotechnology: Biological Products (No Diagnostic Substances)"
     },
     {
       "symbol": "TLX",
@@ -50387,8 +50348,8 @@
       "country": "United States",
       "ipo_year": "2022",
       "volume": 33401,
-      "sector": null,
-      "industry": null
+      "sector": "Consumer Discretionary",
+      "industry": "Business Services"
     },
     {
       "symbol": "TSHA",
@@ -78582,7 +78543,7 @@
       "change_percent": 1.192,
       "market_cap": 31809428260.0,
       "country": "Canada",
-      "ipo_year": "2004",
+      "ipo_year": "2018",
       "volume": 1452139,
       "sector": "Industrials",
       "industry": "Agricultural Chemicals"
