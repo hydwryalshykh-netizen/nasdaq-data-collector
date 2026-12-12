@@ -3,14 +3,15 @@ name: جمع بيانات NASDAQ اليومية
 on:
   schedule:
     # ==========================================================================
-    # التوقيت: كله بتوقيت نيويورك (سوق أمريكي) وليس توقيت العراق.
-    # تم ضبط الجدولة لتبدأ بعد الإغلاق الرسمي (16:00) بـ 15 دقيقة = 16:15 نيويورك.
-    # GitHub يجدول بـ UTC فقط، لذلك مُشغِّلان (صيفي/شتوي) والبوابة market_clock.py gate تقرّر بتوقيت نيويورك الفعلي:
-    #   - 20:15 UTC = 16:15 نيويورك صيفاً (EDT)      - 21:15 UTC = 16:15 نيويورك شتاءً (EST)
-    # أحد المُشغِّلين فقط يمرّ فعلياً؛ والآخر يتوقف عند البوابة.
+    # التوقيت: بتوقيت نيويورك (America/New_York) بعد الإغلاق الرسمي (16:00).
+    # تم اختيار الدقيقة :23 لتجنب زحام رؤوس الساعات (:00 / :15 / :30) في طابور GitHub.
+    #   - 20:23 UTC = 16:23 نيويورك صيفاً (EDT) — في الشتاء يتوقف عند البوابة
+    #   - 21:23 UTC = 16:23 نيويورك شتاءً (EST) / 17:23 صيفاً (احتياطي)
+    #   - 22:23 UTC = 17:23 نيويورك شتاءً (احتياطي ثانٍ في حال أسقط الطابور الأول)
     # ==========================================================================
-    - cron: '15 20 * * 1-5'
-    - cron: '15 21 * * 1-5'
+    - cron: '23 20 * * 1-5'
+    - cron: '23 21 * * 1-5'
+    - cron: '23 22 * * 1-5'
   workflow_dispatch:
     inputs:
       force:
@@ -22,7 +23,6 @@ on:
         required: false
         default: ""
 
-# تشغيل واحد في كل مرة (مع باقي workflows التي تكتب في المستودع) حتى لا تتعارض الـ commits
 concurrency:
   group: nasdaq-repo-writes
   cancel-in-progress: false
@@ -31,6 +31,8 @@ jobs:
   collect-data:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      TZ: America/New_York
 
     steps:
       - name: تحميل المستودع
@@ -42,7 +44,7 @@ jobs:
           python-version: '3.11'
 
       - name: تثبيت المكتبات المطلوبة
-        run: pip install requests numpy pandas openpyxl
+        run: pip install --quiet requests numpy pandas openpyxl
 
       - name: بوابة الوقت (توقيت نيويورك) وتثبيت تاريخ التداول
         id: gate
@@ -56,7 +58,7 @@ jobs:
 
       - name: "المحرك الأول: القائمة الأولى (حجم ≥ 1M) — جلب وRSI وتنبيهات تيليجرام"
         if: steps.gate.outputs.run == 'true'
-        continue-on-error: true        # فشله لا يمنع جمع السوق كاملاً
+        continue-on-error: true
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
