@@ -1,8 +1,7 @@
 """
 market_clock.py — ساعة السوق الأمريكي (كل شيء بتوقيت نيويورك، وليس توقيت العراق ولا UTC).
-الجلسة 23 ساعة وتتوقف ساعة واحدة 20:00–21:00 نيويورك؛ تم ضبط النافذة لتبدأ بعد الإغلاق الرسمي (16:10) وتمتد حتى 23:59 نيويورك.
-GitHub Actions يجدول بـ UTC فقط، لذلك نضع مُشغِّلين (صيفي/شتوي) والبوابة gate تقرّر بتوقيت نيويورك الفعلي أيهما يعمل:
-    16:15 EDT = 20:15 UTC   |   16:15 EST = 21:15 UTC     (التوقيت الصيفي يتغير في الأحد الثاني من مارس والأول من نوفمبر)
+الجلسة 23 ساعة وتتوقف ساعة واحدة 20:00–21:00 نيويورك؛ تم ضبط النافذة لتبدأ بعد الإغلاق الرسمي (16:10) وتمتد حتى 23:59 نيويورك،
+مع نافذة احتياطية صباحية (00:00–07:59 نيويورك) لالتقاط آخر جلسة مغلقة إذا لم يكتمل ملفها بعد.
 الاستعمال في الـ workflow:
     python scripts/market_clock.py gate [--force] [--date YYYY-MM-DD]
     ← يكتب run=true/false و market_date في GITHUB_OUTPUT
@@ -13,7 +12,8 @@ from zoneinfo import ZoneInfo
 
 NY = ZoneInfo('America/New_York')
 REOPEN = time(21, 0)                               # بداية جلسة اليوم التالي بعد توقف 20:00–21:00
-RUN_FROM, RUN_TO = time(16, 10), time(23, 59)     # نافذة التشغيل بعد إغلاق 16:00 حتى 23:59 نيويورك (تتسع لتأخر GitHub في الجدولة)
+RUN_FROM, RUN_TO = time(16, 10), time(23, 59)     # نافذة التشغيل بعد إغلاق 16:00 حتى 23:59 نيويورك
+MORNING_CATCHUP_END = time(8, 0)                  # نهاية النافذة الاحتياطية الصباحية (00:00 حتى 07:59 نيويورك)
 HOLIDAYS = {
     # 2026 (من merge-and-cleanup.py)
     '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
@@ -64,12 +64,28 @@ def gate(now=None, daily_dir='daily-data', force=False, override_date=None):
     if force:
         d = last_closed_trading_day(now)
         return True, d, f'تشغيل يدوي إجباري — آخر جلسة مغلقة ({d})'
-    d = market_date(now)
-    if not is_trading_day(now.date()): return False, d, f'{d} ليس يوم تداول (عطلة أسبوعية/رسمية) بتوقيت نيويورك'
+
     t = now.time()
-    if t < RUN_FROM: return False, d, f'الوقت {t.strftime("%H:%M")} نيويورك قبل نافذة التشغيل ({RUN_FROM.strftime("%H:%M")}) — المُشغِّل الآخر (صيفي/شتوي) هو المقصود'
-    if t > RUN_TO: return False, d, f'الوقت {t.strftime("%H:%M")} نيويورك بعد نافذة التشغيل ({RUN_TO.strftime("%H:%M")})'
-    if os.path.exists(os.path.join(daily_dir, f'{d}.json')): return False, d, f'بيانات {d} موجودة مسبقاً (اكتمل تشغيل اليوم)'
+
+    # 1) نافذة الفجر الاحتياطية (00:00 - 07:59 نيويورك): تلتقط آخر جلسة مغلقة إذا لم يُحفظ ملفها بعد
+    if t < MORNING_CATCHUP_END:
+        d = last_closed_trading_day(now)
+        if os.path.exists(os.path.join(daily_dir, f'{d}.json')):
+            return False, d, f'ملف آخر جلسة مغلقة {d}.json موجود مسبقاً (اكتمل)'
+        return True, d, f'{d} {t.strftime("%H:%M")} نيويورك: تشغيل احتياطي صباحي لآخر جلسة مغلقة'
+
+    # 2) خارج النافذة الصباحية وقبل نافذة المساء
+    d = market_date(now)
+    if t < RUN_FROM:
+        return False, d, f'الوقت {t.strftime("%H:%M")} نيويورك خارج نوافذ التشغيل'
+
+    # 3) نافذة المساء بعد الإغلاق (16:10 - 23:59 نيويورك)
+    if not is_trading_day(now.date()):
+        return False, d, f'{d} ليس يوم تداول (عطلة أسبوعية/رسمية) بتوقيت نيويورك'
+    if t > RUN_TO:
+        return False, d, f'الوقت {t.strftime("%H:%M")} نيويورك بعد نافذة التشغيل ({RUN_TO.strftime("%H:%M")})'
+    if os.path.exists(os.path.join(daily_dir, f'{d}.json')):
+        return False, d, f'بيانات {d} موجودة مسبقاً (اكتمل تشغيل اليوم)'
     return True, d, f'{d} {t.strftime("%H:%M")} نيويورك: داخل نافذة التشغيل'
 
 def _out(k, v):
