@@ -381,62 +381,6 @@ def send_telegram_document(filepath, caption, max_retries=5):
     raise RuntimeError(f"فشل إرسال الملف إلى تلغرام بعد {max_retries} محاولات متتالية.")
 
 
-def send_telegram_message(text, max_retries=5):
-    """إرسال رسالة نصية مع تقسيمها تلقائياً إذا تجاوزت حد تلغرام (4096 حرف)."""
-    token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
-
-    # تقسيم الرسالة إلى أجزاء آمنة إذا كانت القائمة طويلة
-    chunks = []
-    current = ""
-    for line in text.splitlines(keepends=True):
-        if len(current) + len(line) > 3800:
-            chunks.append(current)
-            current = line
-        else:
-            current += line
-    if current:
-        chunks.append(current)
-
-    for chunk in chunks:
-        for attempt in range(1, max_retries + 1):
-            try:
-                resp = requests.post(
-                    url,
-                    data={"chat_id": chat_id, "text": chunk, "parse_mode": "HTML"},
-                    timeout=30,
-                )
-                if resp.status_code == 200:
-                    break
-            except requests.exceptions.RequestException:
-                pass
-            time.sleep(attempt * 2)
-
-
-def send_zone_alerts(rows, latest_date):
-    """إرسال 3 رسائل منفصلة على تلغرام: أحمر، تحت الأصفر، أصفر (وتجاهل العادي)."""
-    groups = [
-        ("🔴 <b>منطقة حمراء (قاع تاريخي)</b>", [r for r in rows if r["الحالة"] == "أحمر"]),
-        ("🟠 <b>تحت الأصفر (كسر قاع الارتداد)</b>", [r for r in rows if r["الحالة"] == "تحت الأصفر"]),
-        ("🟡 <b>منطقة صفراء (نطاق الارتداد المعتاد)</b>", [r for r in rows if r["الحالة"] == "أصفر"]),
-    ]
-
-    for title, group_rows in groups:
-        if not group_rows:
-            continue
-
-        lines = [f"{title} — <code>{latest_date}</code> ({len(group_rows)} سهم)\n"]
-        for r in group_rows:
-            lines.append(
-                f"• <b>{r['الرمز']}</b> | السعر: <code>{r['السعر']}</code> | "
-                f"RSI: <code>{r['RSI الحالي']}</code> "
-                f"(أصفر: <code>{r['أصفر أدنى']}-{r['أصفر أعلى']}</code> | أحمر: <code>{r['أدنى RSI (أحمر)']}</code>)\n"
-            )
-        send_telegram_message("".join(lines))
-        time.sleep(1)
-
-
 if __name__ == "__main__":
     rows, latest_date = build_rows()
     export_to_excel(rows, OUTPUT_EXCEL)
@@ -454,4 +398,3 @@ if __name__ == "__main__":
         f"🟡 ورقة الأصفر: {yellow_count}"
     )
     send_telegram_document(OUTPUT_EXCEL, caption)
-    send_zone_alerts(rows, latest_date)
