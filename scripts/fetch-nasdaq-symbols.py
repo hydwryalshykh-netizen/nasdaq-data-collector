@@ -22,10 +22,10 @@ HEADERS = {
 
 OUTPUT_FILE = "symbols-reference.json"
 TARGET_EXCHANGES = ["nasdaq", "nyse"]
-REQUEST_TIMEOUT = (30, 180)
+REQUEST_TIMEOUT = (5, 10)  # 5 ثوانٍ للاتصال الأولي + 10 ثوانٍ للقراءة
 
 
-def fetch_symbols_for_exchange(session: requests.Session, exchange: str, retries: int = 3) -> list:
+def fetch_symbols_for_exchange(session: requests.Session, exchange: str, retries: int = 1) -> list:
     params = {
         "tableonly": "true",
         "limit": "10000",
@@ -35,7 +35,7 @@ def fetch_symbols_for_exchange(session: requests.Session, exchange: str, retries
     }
     last_err = None
     for attempt in range(1, retries + 1):
-        print(f"[{datetime.now().isoformat()}] محاولة {attempt}/{retries} (مهلة 3 دقائق): {exchange.upper()}...")
+        print(f"[{datetime.now().isoformat()}] محاولة {attempt}/{retries} (مهلة 10 ثوانٍ): {exchange.upper()}...", flush=True)
         try:
             response = session.get(NASDAQ_SCREENER_URL, headers=HEADERS, params=params, timeout=REQUEST_TIMEOUT)
             if response.status_code != 200:
@@ -44,21 +44,21 @@ def fetch_symbols_for_exchange(session: requests.Session, exchange: str, retries
             if "data" not in data or "rows" not in data["data"]:
                 raise RuntimeError("بنية الاستجابة غير متوقعة.")
             rows = data["data"]["rows"]
-            print(f"[{datetime.now().isoformat()}] نجاح: {len(rows)} سهماً من {exchange.upper()}.")
+            print(f"[{datetime.now().isoformat()}] نجاح: {len(rows)} سهماً من {exchange.upper()}.", flush=True)
             return rows
         except Exception as e:
             last_err = e
-            print(f"[{datetime.now().isoformat()}] تعذرت المحاولة {attempt} لبورصة {exchange.upper()}: {e}")
+            print(f"[{datetime.now().isoformat()}] تعذرت المحاولة {attempt} لبورصة {exchange.upper()}: {e}", flush=True)
             if attempt < retries:
-                time.sleep(attempt * 10)
-    raise RuntimeError(f"فشل جلب {exchange.upper()} بعد {retries} محاولات: {last_err}")
+                time.sleep(2)
+    raise RuntimeError(f"فشل جلب {exchange.upper()} بعد {retries} محاولة: {last_err}")
 
 
 def fetch_from_nasdaqtrader_fallback() -> list:
-    print(f"[{datetime.now().isoformat()}] تفعيل المصدر البديل الرسمي (nasdaqtrader.com)...")
+    print(f"[{datetime.now().isoformat()}] تفعيل المصدر البديل الرسمي (nasdaqtrader.com)...", flush=True)
     records = []
 
-    r1 = requests.get(NASDAQ_LISTED_URL, timeout=60)
+    r1 = requests.get(NASDAQ_LISTED_URL, timeout=30)
     r1.raise_for_status()
     for line in r1.text.splitlines()[1:]:
         if line.startswith("File Creation Time"):
@@ -73,7 +73,7 @@ def fetch_from_nasdaqtrader_fallback() -> list:
                     "ipo_year": None, "volume": 0, "sector": None, "industry": None,
                 })
 
-    r2 = requests.get(OTHER_LISTED_URL, timeout=60)
+    r2 = requests.get(OTHER_LISTED_URL, timeout=30)
     r2.raise_for_status()
     for line in r2.text.splitlines()[1:]:
         if line.startswith("File Creation Time"):
@@ -90,7 +90,7 @@ def fetch_from_nasdaqtrader_fallback() -> list:
 
     unique = {item["symbol"]: item for item in records}
     result = list(unique.values())
-    print(f"[{datetime.now().isoformat()}] نجاح المصدر البديل: {len(result)} سهماً.")
+    print(f"[{datetime.now().isoformat()}] نجاح المصدر البديل: {len(result)} سهماً.", flush=True)
     return result
 
 
@@ -142,7 +142,7 @@ def save_to_file(data: list, filename: str):
     }
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"[{datetime.now().isoformat()}] تم حفظ {len(data)} سهماً بملف {filename}")
+    print(f"[{datetime.now().isoformat()}] تم حفظ {len(data)} سهماً بملف {filename}", flush=True)
 
 
 def main():
@@ -152,7 +152,7 @@ def main():
             for exchange in TARGET_EXCHANGES:
                 rows = fetch_symbols_for_exchange(session, exchange)
                 all_raw_rows.extend(rows)
-                time.sleep(2)
+                time.sleep(1)
 
         unique_rows_dict = {}
         for row in all_raw_rows:
@@ -165,21 +165,21 @@ def main():
             raise RuntimeError(f"عدد الأسهم أقل من المتوقع: {len(normalized_data)}")
 
         save_to_file(normalized_data, OUTPUT_FILE)
-        print("اكتمل تحديث قائمة السوقين بنجاح.")
+        print("اكتمل تحديث قائمة السوقين بنجاح.", flush=True)
 
     except Exception as primary_err:
-        print(f"تعذر المصدر الأول (api.nasdaq.com): {primary_err}")
+        print(f"تعذر المصدر الأول (api.nasdaq.com): {primary_err}", flush=True)
         try:
             fallback_data = fetch_from_nasdaqtrader_fallback()
             if len(fallback_data) >= 3500:
                 save_to_file(fallback_data, OUTPUT_FILE)
-                print("اكتمل التحديث عبر المصدر البديل الرسمي بنجاح.")
+                print("اكتمل التحديث عبر المصدر البديل الرسمي بنجاح.", flush=True)
                 return
         except Exception as fallback_err:
-            print(f"تعذر المصدر البديل أيضاً: {fallback_err}")
+            print(f"تعذر المصدر البديل أيضاً: {fallback_err}", flush=True)
 
         if os.path.exists(OUTPUT_FILE):
-            print(f"تنبيه: سيتم الاعتماد على الملف المحلي الحالي {OUTPUT_FILE} دون إيقاف جمع السوق.")
+            print(f"تنبيه: سيتم الاعتماد على الملف المحلي الحالي {OUTPUT_FILE} دون إيقاف جمع السوق.", flush=True)
             return
 
         raise RuntimeError(f"فشلت جميع مصادر جلب الرموز: {primary_err}")
