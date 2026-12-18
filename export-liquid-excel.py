@@ -55,14 +55,12 @@ def analyze_rsi_zones(rsi_series):
     current_rsi = rsi_series[-1]
     red_bottom = min(rsi_series)
 
-    # القيم الواقعة في المنطقة الصفراء (<= 35) والأعلى من القاع الأحمر
     yellow_vals = sorted(set(round(v, 2) for v in rsi_series if red_bottom < v <= YELLOW_UPPER_LIMIT))
 
     if yellow_vals:
         yellow_low = yellow_vals[0]
         yellow_high = yellow_vals[-1]
     else:
-        # في حال لم يسجل السهم نقاطاً أخرى بين القاع و 35
         below_35 = [v for v in rsi_series if v <= YELLOW_UPPER_LIMIT]
         yellow_low = min(below_35) if below_35 else red_bottom
         yellow_high = max(below_35) if below_35 else red_bottom
@@ -76,7 +74,7 @@ def analyze_rsi_zones(rsi_series):
 
 
 def load_daily_history():
-    """قراءة جميع ملفات daily-data مرتبة زمنياً وحساب استمرارية الحجم >= مليون منذ دخول السهم."""
+    """قراءة جميع ملفات daily-data من مفتاح records وحساب استمرارية الحجم >= مليون."""
     files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
     if not files:
         raise FileNotFoundError(f"لا توجد ملفات JSON داخل المجلد: {DAILY_DATA_DIR}")
@@ -89,8 +87,15 @@ def load_daily_history():
         with open(filepath, "r", encoding="utf-8") as f:
             payload = json.load(f)
 
-        # دعم صيغة dict أو list في ملفات daily-data
-        records = payload.values() if isinstance(payload, dict) else payload
+        # استخراج قائمة الشركات من مفتاح records
+        if isinstance(payload, dict) and "records" in payload:
+            records = payload["records"]
+        elif isinstance(payload, list):
+            records = payload
+        elif isinstance(payload, dict):
+            records = payload.values()
+        else:
+            records = []
 
         for item in records:
             if not isinstance(item, dict):
@@ -106,7 +111,7 @@ def load_daily_history():
                 symbols_history[sym] = {
                     "closes": [],
                     "volumes": [],
-                    "last_close": close,
+                    "last_close": float(close),
                     "last_date": date_str,
                 }
 
@@ -117,6 +122,7 @@ def load_daily_history():
 
         latest_market_date = date_str
 
+    print(f"📂 تم فحص {len(files)} ملف يومي | إجمالي الأسهم المقروءة: {len(symbols_history)}")
     return symbols_history, latest_market_date
 
 
@@ -147,7 +153,6 @@ def build_rows():
         if min_vol < MIN_VOLUME:
             continue
 
-        # استخراج بيانات RSI من rsi-state.json إن توفرت حقولها، وإلا حسابها من السلسلة التاريخية
         state_entry = rsi_state.get(sym, {}) if isinstance(rsi_state, dict) else {}
         if all(k in state_entry for k in ("current_rsi", "red_bottom", "yellow_low", "yellow_high")):
             curr_rsi = round(float(state_entry["current_rsi"]), 2)
@@ -181,7 +186,6 @@ def build_rows():
             "آخر_يوم_تداول": info["last_date"],
         })
 
-    # الترتيب تصاعدياً حسب المسافة من الأصفر الأدنى (مطابق لملف rsi-liquid.xlsx)
     rows.sort(key=lambda r: r["المسافة_من_الاصفر_الادنى"])
     return rows, latest_market_date
 
@@ -204,7 +208,6 @@ def export_to_excel(rows, filename):
         "آخر_يوم_تداول",
     ]
 
-    # الألوان والخطوط المطابقة لملفك
     navy_fill = PatternFill(start_color="1F3864", end_color="1F3864", fill_type="solid")
     red_fill = PatternFill(start_color="F4B6B6", end_color="F4B6B6", fill_type="solid")
     yellow_fill = PatternFill(start_color="FFE699", end_color="FFE699", fill_type="solid")
@@ -217,7 +220,6 @@ def export_to_excel(rows, filename):
     border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
     center_align = Alignment(horizontal="center", vertical="center")
 
-    # كتابة صف العناوين
     for col_idx, title in enumerate(headers, start=1):
         cell = ws.cell(row=1, column=col_idx, value=title)
         cell.alignment = center_align
@@ -232,7 +234,6 @@ def export_to_excel(rows, filename):
             cell.fill = navy_fill
             cell.font = white_bold
 
-    # كتابة صفوف البيانات
     for row_idx, row_data in enumerate(rows, start=2):
         for col_idx, key in enumerate(headers, start=1):
             cell = ws.cell(row=row_idx, column=col_idx, value=row_data[key])
@@ -240,7 +241,6 @@ def export_to_excel(rows, filename):
             cell.alignment = center_align
             cell.border = border
 
-    # ضبط عرض الأعمدة
     col_widths = {
         "A": 14,
         "B": 12,
