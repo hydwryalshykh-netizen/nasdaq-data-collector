@@ -1,6 +1,8 @@
+from datetime import datetime
 import glob
 import json
 import os
+import re
 import time
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -14,6 +16,23 @@ MIN_VOLUME = (
 )
 RSI_PERIOD = 14
 # ============================================
+
+
+def parse_file_date(filepath):
+  """
+    استخراج التاريخ الحقيقي من اسم الملف وتحويله إلى كائن date
+    لضمان الترتيب الزمني الصحيح 100% وتجاهل أي ملفات جانبية غير مؤرخة.
+    """
+  basename = os.path.splitext(os.path.basename(filepath))[0]
+  match = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", basename)
+  if not match:
+    return None, None
+  year, month, day = map(int, match.groups())
+  try:
+    dt = datetime(year, month, day).date()
+    return dt, dt.strftime("%Y-%m-%d")
+  except ValueError:
+    return None, None
 
 
 def calculate_wilder_rsi_series(closes, dates, period=14):
@@ -33,7 +52,6 @@ def calculate_wilder_rsi_series(closes, dates, period=14):
 
   rsi_points = []
 
-  # أول نقطة RSI (عند الجلسة رقم period)
   if avg_loss == 0:
     first_rsi = 100.0
   else:
@@ -41,7 +59,6 @@ def calculate_wilder_rsi_series(closes, dates, period=14):
     first_rsi = 100.0 - (100.0 / (1.0 + rs))
   rsi_points.append((dates[period], round(first_rsi, 2)))
 
-  # باقي الجلسات باستخدام تنعيم Wilder القياسي
   for i in range(period, len(deltas)):
     avg_gain = ((avg_gain * (period - 1)) + gains[i]) / period
     avg_loss = ((avg_loss * (period - 1)) + losses[i]) / period
@@ -101,29 +118,24 @@ def analyze_rsi_zones(rsi_points):
   if not rsi_points:
     return None
 
-  # 1. استخراج الأحمر وتاريخه من كامل السلسلة
   min_date, min_rsi = min(rsi_points, key=lambda x: x[1])
 
   values = [val for _, val in rsi_points]
   sorted_all = sorted(values)
   stock_median = percentile_linear(sorted_all, 50)
 
-  # 2. استخراج قيعان الارتداد الفعلية
   bounce_lows = find_bounce_lows(values, stock_median)
 
-  # إذا توفرت 5 قيعان ارتداد فأكثر نعتمدها، وإلا نعتمد قيم النصف السفلي كاحتياط
   if len(bounce_lows) >= 5:
     target_sample = sorted(bounce_lows)
   else:
     lower_half = [v for v in values if v <= stock_median]
     target_sample = sorted(lower_half) if lower_half else sorted_all
 
-  # النطاق الذي يحجز 70% من قيعان الارتداد (من المئين 15 إلى المئين 85)
   yellow_low = round(percentile_linear(target_sample, 15), 2)
   yellow_high = round(percentile_linear(target_sample, 85), 2)
   current_rsi = round(values[-1], 2)
 
-  # 3. تصنيف وضع السهم الحالي
   if current_rsi <= min_rsi + 1.0:
     zone = "أحمر"
     priority = 1
@@ -150,16 +162,26 @@ def analyze_rsi_zones(rsi_points):
 
 
 def load_daily_history():
-  """قراءة جميع ملفات daily-data من مفتاح records فقط (نفس منطق التجميع السابق)."""
-  files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
-  if not files:
+  """قراءة جميع ملفات daily-data مرتبة زمنياً حسب التاريخ الحقيقي."""
+  raw_files = glob.glob(os.path.join(DAILY_DATA_DIR, "*.json"))
+  if not raw_files:
     raise FileNotFoundError(f"لا توجد ملفات JSON داخل المجلد: {DAILY_DATA_DIR}")
+
+  dated_files = []
+  for fp in raw_files:
+    dt_obj, norm_date = parse_file_date(fp)
+    if dt_obj is not None:
+      dated_files.append((dt_obj, norm_date, fp))
+    else:
+      print(f"ℹ️ تجاهل ملف غير مؤرخ: {os.path.basename(fp)}")
+
+  # ترتيب زمني حقيقي من الأقدم للأحدث
+  dated_files.sort(key=lambda x: x[0])
 
   symbols_history = {}
   latest_market_date = None
 
-  for filepath in files:
-    date_str = os.path.splitext(os.path.basename(filepath))[0]
+  for _, date_str, filepath in dated_files:
     with open(filepath, "r", encoding="utf-8") as f:
       payload = json.load(f)
 
@@ -169,6 +191,8 @@ def load_daily_history():
       records = payload
     else:
       records = []
+
+    seen_in_day = set()
 
     for item in records:
       if not isinstance(item, dict):
@@ -181,16 +205,21 @@ def load_daily_history():
       if not sym or close is None or vol is None:
         continue
 
+      sym = str(sym).strip().upper()
+      if sym in seen_in_day:
+        continue
+
       vol_int = int(vol)
       close_float = float(close)
 
-      # تتبع تشخيصي خاص لـ NVDA لكشف أي يوم فيه حجم شاذ
       if sym == "NVDA" and vol_int < MIN_VOLUME:
         print(f"⚠️ تنبيه NVDA: بتاريخ {date_str} سُجّل الحجم = {vol_int}")
 
       # تجاهل السجلات الصفرية الناتجة عن أيام العطل أو السحب الناقص
-      if vol_int <= 0:
+      if vol_int <= 0 or close_float <= 0:
         continue
+
+      seen_in_day.add(sym)
 
       if sym not in symbols_history:
         symbols_history[sym] = {
@@ -212,12 +241,15 @@ def load_daily_history():
 
     latest_market_date = date_str
 
-  if "NVDA" in symbols_history:
-    nv = symbols_history["NVDA"]
-    print(
-        f"🔎 ملخص NVDA: أدنى حجم = {nv['min_volume']} بتاريخ"
-        f" {nv['min_vol_date']} | آخر يوم = {nv['last_date']}"
-    )
+  # طباعة تشخيصية للتحقق من MU و NVDA
+  for check_sym in ("NVDA", "MU"):
+    if check_sym in symbols_history:
+      info = symbols_history[check_sym]
+      last_5 = list(zip(info["dates"][-5:], info["closes"][-5:]))
+      print(
+          f"🔎 {check_sym}: آخر سعر = {info['last_close']} بتاريخ"
+          f" {info['last_date']} | آخر 5 جلسات: {last_5}"
+      )
 
   return symbols_history, latest_market_date
 
@@ -227,7 +259,6 @@ def build_rows():
   rows = []
 
   for sym, info in symbols_history.items():
-    # الحفاظ على شرط السيولة: ألا يقل الحجم عن مليون في أي يوم
     if info["min_volume"] < MIN_VOLUME:
       continue
 
@@ -254,7 +285,6 @@ def build_rows():
         "_priority": zones["priority"],
     })
 
-  # ترتيب: الأحمر أولاً، ثم تحت الأصفر، ثم الأصفر، ثم العادي (وداخل كل مجموعة حسب أدنى حجم)
   rows.sort(key=lambda r: (r["_priority"], -r["أدنى حجم مليون"]))
   return rows, latest_market_date
 
