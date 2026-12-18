@@ -1,0 +1,82 @@
+name: Export Liquid Stocks Excel (Auto & Manual)
+
+on:
+  schedule:
+    # يعمل بعد ساعتين ونصف من مواعيد daily-collection.yml (UTC)
+    - cron: '3 0 * * 2-6'     # بعد 21:33 UTC بـ 2.5 ساعة
+    - cron: '33 0 * * 2-6'    # بعد 22:03 UTC بـ 2.5 ساعة
+    - cron: '3 1 * * 2-6'     # بعد 22:33 UTC بـ 2.5 ساعة
+    - cron: '3 2 * * 2-6'     # بعد 23:33 UTC بـ 2.5 ساعة
+    - cron: '3 3 * * 2-6'     # بعد 00:33 UTC بـ 2.5 ساعة
+    - cron: '3 4 * * 2-6'     # بعد 01:33 UTC بـ 2.5 ساعة
+    - cron: '3 5 * * 2-6'     # بعد 02:33 UTC بـ 2.5 ساعة
+    - cron: '3 6 * * 2-6'     # بعد 03:33 UTC بـ 2.5 ساعة
+    - cron: '3 7 * * 2-6'     # بعد 04:33 UTC بـ 2.5 ساعة
+    - cron: '7 10 * * 2-6'    # بعد 07:37 UTC بـ 2.5 ساعة
+    - cron: '7 12 * * 2-6'    # بعد 09:37 UTC بـ 2.5 ساعة
+    - cron: '7 14 * * 2-6'    # بعد 11:37 UTC بـ 2.5 ساعة
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "إرسال إجباري حتى لو أُرسل اليوم مسبقاً؟ (true/false)"
+        required: false
+        default: "true"
+
+concurrency:
+  group: nasdaq-repo-writes
+  cancel-in-progress: false
+
+jobs:
+  export-liquid-excel:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: فحص سريع هل يوجد يوم جديد قبل تثبيت المكتبات
+        id: check
+        run: |
+          LATEST=$(ls -1 daily-data/*.json 2>/dev/null | sort | tail -n 1 | xargs -r basename -s .json)
+          SENT=""
+          if [ -f "excel-sent-state.json" ]; then
+            SENT=$(grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' excel-sent-state.json | head -n 1 || true)
+          fi
+          echo "latest=$LATEST"
+          echo "sent=$SENT"
+          if [ "${{ inputs.force }}" = "true" ] || [ "$LATEST" != "$SENT" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            echo "⏭️ لا يوجد يوم جديد ($LATEST == $SENT)، إيقاف سريع."
+          fi
+
+      - name: Set up Python
+        if: steps.check.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.check.outputs.should_run == 'true'
+        run: pip install --quiet openpyxl requests
+
+      - name: Run export script & send to Telegram
+        if: steps.check.outputs.should_run == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_SEND: ${{ inputs.force || 'false' }}
+        run: python export-liquid-excel.py
+
+      - name: حفظ سجل آخر يوم تم إرساله
+        if: steps.check.outputs.should_run == 'true'
+        run: |
+          if [ -f "excel-sent-state.json" ]; then
+            git config user.name "GitHub Actions Bot"
+            git config user.email "actions@github.com"
+            git add excel-sent-state.json
+            git commit -m "تحديث سجل إرسال إكسل RSI" || true
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push || true
+          fi
