@@ -44,19 +44,35 @@ def load_daily_history():
             if not sym or close is None or vol is None:
                 continue
 
+            vol_int = int(vol)
+
+            # تتبع تشخيصي خاص لـ NVDA لكشف أي يوم فيه حجم شاذ
+            if sym == "NVDA" and vol_int < MIN_VOLUME:
+                print(f"⚠️ تنبيه NVDA: بتاريخ {date_str} سُجّل الحجم = {vol_int}")
+
+            # تجاهل السجلات الصفرية الناتجة عن أيام العطل أو السحب الناقص
+            if vol_int <= 0:
+                continue
+
             if sym not in symbols_history:
                 symbols_history[sym] = {
-                    "min_volume": int(vol),
+                    "min_volume": vol_int,
+                    "min_vol_date": date_str,
                     "last_close": float(close),
                     "last_date": date_str,
                 }
             else:
-                if int(vol) < symbols_history[sym]["min_volume"]:
-                    symbols_history[sym]["min_volume"] = int(vol)
+                if vol_int < symbols_history[sym]["min_volume"]:
+                    symbols_history[sym]["min_volume"] = vol_int
+                    symbols_history[sym]["min_vol_date"] = date_str
                 symbols_history[sym]["last_close"] = float(close)
                 symbols_history[sym]["last_date"] = date_str
 
         latest_market_date = date_str
+
+    if "NVDA" in symbols_history:
+        nv = symbols_history["NVDA"]
+        print(f"🔎 ملخص NVDA: أدنى حجم = {nv['min_volume']} بتاريخ {nv['min_vol_date']} | آخر يوم = {nv['last_date']}")
 
     return symbols_history, latest_market_date
 
@@ -76,7 +92,7 @@ def build_rows():
             "آخر_يوم_تداول": info["last_date"],
         })
 
-    # ترتيب تنازلي حسب أدنى حجم تداول (الأعلى سيولة أولاً)
+    # ترتيب تنازلي حسب أدنى حجم تداول
     rows.sort(key=lambda r: r["أدنى حجم مليون"], reverse=True)
     return rows, latest_market_date
 
