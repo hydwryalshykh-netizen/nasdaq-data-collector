@@ -239,6 +239,16 @@ def build_rows():
     if zones is None:
       continue
 
+    if sym in ("NVDA", "INTC", "MU"):
+      print(
+          f"📊 تشخيص {sym}: عدد الجلسات = {len(info['closes'])} | عدد نقاط"
+          f" RSI = {len(rsi_points)}"
+      )
+      print(
+          f"   آخر 5 جلسات {sym}:"
+          f" {list(zip(info['dates'][-5:], info['closes'][-5:], [r[1] for r in rsi_points[-5:]]))}"
+      )
+
     rows.append({
         "الرمز": sym,
         "السعر": round(info["last_close"], 4),
