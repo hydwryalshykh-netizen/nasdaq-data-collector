@@ -5,15 +5,14 @@ import requests
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
-# ================= الإعدادات القابلة للتعديل =================
+# ================= الإعدادات =================
 DAILY_DATA_DIR = "daily-data"
 RSI_STATE_FILE = "rsi-state.json"
 OUTPUT_EXCEL = "rsi-liquid.xlsx"
-MIN_VOLUME = 1_000_000          # الحد الأدنى لحجم التداول في كل يوم منذ دخول السهم للداتا
-RSI_PERIOD = 14                 # فترة مؤشر RSI
-YELLOW_UPPER_LIMIT = 35.0       # الحد الأعلى للمنطقة الصفراء
-MAX_DISTANCE_FROM_YELLOW = 5.0  # أقصى مسافة فوق الأصفر الأدنى (اجعلها None لإظهار كل الأسهم المليونية)
-# ============================================================
+MIN_VOLUME = 1_000_000      # الحد الأدنى لحجم التداول في كل يوم منذ دخول السهم للداتا
+RSI_PERIOD = 14             # فترة مؤشر RSI
+YELLOW_UPPER_LIMIT = 35.0   # الحد الأعلى للمنطقة الصفراء
+# ============================================
 
 
 def compute_wilder_rsi(closes, period=14):
@@ -87,7 +86,6 @@ def load_daily_history():
         with open(filepath, "r", encoding="utf-8") as f:
             payload = json.load(f)
 
-        # استخراج قائمة الشركات من مفتاح records
         if isinstance(payload, dict) and "records" in payload:
             records = payload["records"]
         elif isinstance(payload, list):
@@ -122,7 +120,6 @@ def load_daily_history():
 
         latest_market_date = date_str
 
-    print(f"📂 تم فحص {len(files)} ملف يومي | إجمالي الأسهم المقروءة: {len(symbols_history)}")
     return symbols_history, latest_market_date
 
 
@@ -148,7 +145,7 @@ def build_rows():
         if not vols:
             continue
 
-        # الشرط الأساسي: كل يوم منذ دخول السهم للداتا يجب أن يكون حجمه >= 1,000,000
+        # الشرط الوحيد: كل يوم منذ دخول السهم للداتا يجب أن يكون حجمه >= 1,000,000
         min_vol = min(vols)
         if min_vol < MIN_VOLUME:
             continue
@@ -170,9 +167,6 @@ def build_rows():
             yel_h = zones["yellow_high"]
 
         distance = round(curr_rsi - yel_l, 2)
-
-        if MAX_DISTANCE_FROM_YELLOW is not None and distance > MAX_DISTANCE_FROM_YELLOW:
-            continue
 
         rows.append({
             "الرمز": sym,
