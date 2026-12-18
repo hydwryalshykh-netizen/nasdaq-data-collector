@@ -10,7 +10,7 @@ import requests
 DAILY_DATA_DIR = "daily-data"
 STATE_FILE = "excel-sent-state.json"
 OUTPUT_EXCEL = "rsi-liquid.xlsx"
-MIN_VOLUME = 1_000_000
+MIN_VOLUME = 1_000_000  # الحد الأدنى لحجم التداول في كل يوم منذ دخول السهم للداتا
 RSI_PERIOD = 14
 # ============================================
 
@@ -42,6 +42,7 @@ def save_last_sent_date(date_str):
 
 
 def calculate_wilder_rsi_series(closes, dates, period=14):
+    """حساب سلسلة Wilder's RSI (14) من أسعار الإغلاق مباشرة."""
     if len(closes) <= period:
         return []
 
@@ -66,6 +67,7 @@ def calculate_wilder_rsi_series(closes, dates, period=14):
 
 
 def percentile_linear(sorted_vals, p):
+    """حساب المئين الإحصائي بدقة."""
     n = len(sorted_vals)
     if n == 0:
         return 0.0
@@ -80,6 +82,7 @@ def percentile_linear(sorted_vals, p):
 
 
 def find_bounce_lows(values, stock_median):
+    """استخراج قيعان الارتداد الفعلية (Swing Lows) في النصف السفلي لحركة السهم."""
     bounce_lows = []
     n = len(values)
     for i in range(2, n - 2):
@@ -93,6 +96,7 @@ def find_bounce_lows(values, stock_median):
 
 
 def analyze_rsi_zones(rsi_points):
+    """استخراج الأحمر والأصفر (نطاق 70% من قيعان الارتداد) وتصنيف السهم."""
     if not rsi_points:
         return None
 
@@ -138,6 +142,7 @@ def analyze_rsi_zones(rsi_points):
 
 
 def load_daily_history():
+    """قراءة جميع ملفات daily-data من مفتاح records."""
     files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
     if not files:
         raise FileNotFoundError(f"لا توجد ملفات JSON داخل المجلد: {DAILY_DATA_DIR}")
@@ -233,6 +238,7 @@ def build_rows():
 
 
 def populate_sheet(ws, sheet_rows):
+    """تعبئة ورقة إكسل واحدة وتنسيقها بنفس التصميم والألوان."""
     ws.sheet_view.rightToLeft = True
 
     headers = [
@@ -302,25 +308,30 @@ def populate_sheet(ws, sheet_rows):
 
 
 def export_to_excel(rows, filename):
+    """إنشاء ملف الإكسل مقسماً إلى 4 أوراق ملونة ومنفصلة."""
     wb = openpyxl.Workbook()
 
     red_rows = [r for r in rows if r["الحالة"] == "أحمر"]
     below_yellow_rows = [r for r in rows if r["الحالة"] == "تحت الأصفر"]
     yellow_rows = [r for r in rows if r["الحالة"] == "أصفر"]
 
+    # الورقة 1: أحمر
     ws_red = wb.active
     ws_red.title = f"أحمر ({len(red_rows)})"
     ws_red.sheet_properties.tabColor = "FF0000"
     populate_sheet(ws_red, red_rows)
 
+    # الورقة 2: تحت الأصفر
     ws_below = wb.create_sheet(title=f"تحت الأصفر ({len(below_yellow_rows)})")
     ws_below.sheet_properties.tabColor = "ED7D31"
     populate_sheet(ws_below, below_yellow_rows)
 
+    # الورقة 3: أصفر
     ws_yellow = wb.create_sheet(title=f"أصفر ({len(yellow_rows)})")
     ws_yellow.sheet_properties.tabColor = "FFD966"
     populate_sheet(ws_yellow, yellow_rows)
 
+    # الورقة 4: الكل
     ws_all = wb.create_sheet(title=f"الكل ({len(rows)})")
     ws_all.sheet_properties.tabColor = "1F3864"
     populate_sheet(ws_all, rows)
