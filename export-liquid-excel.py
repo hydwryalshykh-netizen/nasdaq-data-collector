@@ -1,24 +1,47 @@
-import os
 import glob
 import json
+import os
 import time
 import openpyxl
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 import requests
 
 # ================= الإعدادات =================
 DAILY_DATA_DIR = "daily-data"
+STATE_FILE = "excel-sent-state.json"
 OUTPUT_EXCEL = "rsi-liquid.xlsx"
-MIN_VOLUME = 1_000_000  # الحد الأدنى لحجم التداول في كل يوم منذ دخول السهم للداتا
+MIN_VOLUME = 1_000_000
 RSI_PERIOD = 14
 # ============================================
 
 
+def get_latest_available_date():
+    """جلب أحدث تاريخ موجود في مجلد daily-data بسرعة قبل أي معالجة."""
+    files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
+    if not files:
+        return None
+    return os.path.splitext(os.path.basename(files[-1]))[0]
+
+
+def get_last_sent_date():
+    """قراءة آخر تاريخ تم إرسال ملف الإكسل عنه."""
+    if not os.path.exists(STATE_FILE):
+        return None
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data.get("last_sent_date")
+    except Exception:
+        return None
+
+
+def save_last_sent_date(date_str):
+    """حفظ التاريخ الذي تم إرساله لمنع التكرار في المحاولات اللاحقة."""
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"last_sent_date": date_str}, f, ensure_ascii=False, indent=2)
+
+
 def calculate_wilder_rsi_series(closes, dates, period=14):
-    """
-    حساب سلسلة Wilder's RSI (14) من أسعار الإغلاق مباشرة.
-    تُعتمد كل قيم RSI الناتجة بالكامل بدون قص أي أيام إضافية.
-    """
     if len(closes) <= period:
         return []
 
@@ -30,37 +53,24 @@ def calculate_wilder_rsi_series(closes, dates, period=14):
     avg_loss = sum(losses[:period]) / period
 
     rsi_points = []
-
-    if avg_loss == 0:
-        first_rsi = 100.0
-    else:
-        rs = avg_gain / avg_loss
-        first_rsi = 100.0 - (100.0 / (1.0 + rs))
+    first_rsi = 100.0 if avg_loss == 0 else 100.0 - (100.0 / (1.0 + (avg_gain / avg_loss)))
     rsi_points.append((dates[period], round(first_rsi, 2)))
 
     for i in range(period, len(deltas)):
         avg_gain = ((avg_gain * (period - 1)) + gains[i]) / period
         avg_loss = ((avg_loss * (period - 1)) + losses[i]) / period
-
-        if avg_loss == 0:
-            rsi_val = 100.0
-        else:
-            rs = avg_gain / avg_loss
-            rsi_val = 100.0 - (100.0 / (1.0 + rs))
-
+        rsi_val = 100.0 if avg_loss == 0 else 100.0 - (100.0 / (1.0 + (avg_gain / avg_loss)))
         rsi_points.append((dates[i + 1], round(rsi_val, 2)))
 
     return rsi_points
 
 
 def percentile_linear(sorted_vals, p):
-    """حساب المئين الإحصائي بدقة بدون الحاجة لمكتبات خارجية."""
     n = len(sorted_vals)
     if n == 0:
         return 0.0
     if n == 1:
         return float(sorted_vals[0])
-
     k = (n - 1) * (p / 100.0)
     f = int(k)
     c = min(f + 1, n - 1)
@@ -70,41 +80,28 @@ def percentile_linear(sorted_vals, p):
 
 
 def find_bounce_lows(values, stock_median):
-    """
-    استخراج قيعان الارتداد الفعلية (Swing Lows):
-    النقاط التي هبط إليها RSI ثم انعكس وصعد بعدها (نافذة يومين قبل ويومين بعد)
-    بشرط أن تكون في النصف السفلي من حركة السهم نفسه (<= الوسيط).
-    """
     bounce_lows = []
     n = len(values)
     for i in range(2, n - 2):
         curr = values[i]
         if curr > stock_median:
             continue
-
         neighbors = [values[i - 2], values[i - 1], values[i + 1], values[i + 2]]
         if curr <= min(neighbors) and curr < max(neighbors):
             bounce_lows.append(curr)
-
     return bounce_lows
 
 
 def analyze_rsi_zones(rsi_points):
-    """
-    استخراج الأحمر (أقل RSI في الداتا) والأصفر (نطاق 70% من قيعان الارتداد الفعلية)
-    وتصنيف الوضع الحالي للسهم.
-    """
     if not rsi_points:
         return None
 
     min_date, min_rsi = min(rsi_points, key=lambda x: x[1])
-
     values = [val for _, val in rsi_points]
     sorted_all = sorted(values)
     stock_median = percentile_linear(sorted_all, 50)
 
     bounce_lows = find_bounce_lows(values, stock_median)
-
     if len(bounce_lows) >= 5:
         target_sample = sorted(bounce_lows)
     else:
@@ -141,7 +138,6 @@ def analyze_rsi_zones(rsi_points):
 
 
 def load_daily_history():
-    """قراءة جميع ملفات daily-data من مفتاح records فقط."""
     files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
     if not files:
         raise FileNotFoundError(f"لا توجد ملفات JSON داخل المجلد: {DAILY_DATA_DIR}")
@@ -237,7 +233,6 @@ def build_rows():
 
 
 def populate_sheet(ws, sheet_rows):
-    """تعبئة ورقة إكسل واحدة وتنسيقها بنفس التصميم والألوان."""
     ws.sheet_view.rightToLeft = True
 
     headers = [
@@ -299,17 +294,8 @@ def populate_sheet(ws, sheet_rows):
                 cell.fill = row_fill
 
     col_widths = {
-        "A": 13,
-        "B": 13,
-        "C": 14,
-        "D": 14,
-        "E": 14,
-        "F": 18,
-        "G": 16,
-        "H": 16,
-        "I": 15,
-        "J": 19,
-        "K": 17,
+        "A": 13, "B": 13, "C": 14, "D": 14, "E": 14,
+        "F": 18, "G": 16, "H": 16, "I": 15, "J": 19, "K": 17,
     }
     for col_letter, width in col_widths.items():
         ws.column_dimensions[col_letter].width = width
@@ -322,23 +308,19 @@ def export_to_excel(rows, filename):
     below_yellow_rows = [r for r in rows if r["الحالة"] == "تحت الأصفر"]
     yellow_rows = [r for r in rows if r["الحالة"] == "أصفر"]
 
-    # الورقة الأولى: أحمر
     ws_red = wb.active
     ws_red.title = f"أحمر ({len(red_rows)})"
     ws_red.sheet_properties.tabColor = "FF0000"
     populate_sheet(ws_red, red_rows)
 
-    # الورقة الثانية: تحت الأصفر
     ws_below = wb.create_sheet(title=f"تحت الأصفر ({len(below_yellow_rows)})")
     ws_below.sheet_properties.tabColor = "ED7D31"
     populate_sheet(ws_below, below_yellow_rows)
 
-    # الورقة الثالثة: أصفر
     ws_yellow = wb.create_sheet(title=f"أصفر ({len(yellow_rows)})")
     ws_yellow.sheet_properties.tabColor = "FFD966"
     populate_sheet(ws_yellow, yellow_rows)
 
-    # الورقة الرابعة: كل الشركات عالية السيولة
     ws_all = wb.create_sheet(title=f"الكل ({len(rows)})")
     ws_all.sheet_properties.tabColor = "1F3864"
     populate_sheet(ws_all, rows)
@@ -375,13 +357,24 @@ def send_telegram_document(filepath, caption, max_retries=5):
             print(f"⚠️ انقطع الاتصال في المحاولة {attempt}/{max_retries}: {e}")
 
         if attempt < max_retries:
-            wait_sec = attempt * 3
-            time.sleep(wait_sec)
+            time.sleep(attempt * 3)
 
     raise RuntimeError(f"فشل إرسال الملف إلى تلغرام بعد {max_retries} محاولات متتالية.")
 
 
 if __name__ == "__main__":
+    force_send = os.environ.get("FORCE_SEND", "false").lower() == "true"
+    latest_avail = get_latest_available_date()
+    last_sent = get_last_sent_date()
+
+    if not latest_avail:
+        print("⚠️ لا توجد ملفات في daily-data حالياً.")
+        exit(0)
+
+    if not force_send and latest_avail == last_sent:
+        print(f"⏭️ تم إرسال إكسل يوم {latest_avail} مسبقاً، لا يوجد يوم جديد.")
+        exit(0)
+
     rows, latest_date = build_rows()
     export_to_excel(rows, OUTPUT_EXCEL)
 
@@ -390,7 +383,7 @@ if __name__ == "__main__":
     yellow_count = sum(1 for r in rows if r["الحالة"] == "أصفر")
 
     caption = (
-        f"📊 تحليل RSI ومناطق الارتداد (مقسّم إلى 4 أوراق)\n"
+        f"📊 تحليل RSI ومناطق الارتداد (4 أوراق)\n"
         f"📅 آخر يوم تداول: {latest_date}\n"
         f"🔢 إجمالي الشركات: {len(rows)}\n"
         f"🔴 ورقة الأحمر: {red_count}\n"
@@ -398,3 +391,4 @@ if __name__ == "__main__":
         f"🟡 ورقة الأصفر: {yellow_count}"
     )
     send_telegram_document(OUTPUT_EXCEL, caption)
+    save_last_sent_date(latest_date)
