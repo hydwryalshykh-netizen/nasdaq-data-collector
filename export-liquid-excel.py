@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import time
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 import requests
@@ -352,7 +353,7 @@ def export_to_excel(rows, filename):
   print(f"✅ تم إنشاء الملف بنجاح: {filename} ({len(rows)} شركة)")
 
 
-def send_telegram_document(filepath, caption):
+def send_telegram_document(filepath, caption, max_retries=5):
   token = os.environ.get("TELEGRAM_BOT_TOKEN")
   chat_id = os.environ.get("TELEGRAM_CHAT_ID")
 
@@ -362,20 +363,36 @@ def send_telegram_document(filepath, caption):
     )
 
   url = f"https://api.telegram.org/bot{token}/sendDocument"
-  with open(filepath, "rb") as doc:
-    response = requests.post(
-        url,
-        data={"chat_id": chat_id, "caption": caption},
-        files={"document": (os.path.basename(filepath), doc)},
-        timeout=30,
-    )
 
-  if response.status_code != 200:
-    raise RuntimeError(
-        f"فشل إرسال الملف إلى تلغرام: {response.status_code} - {response.text}"
-    )
+  for attempt in range(1, max_retries + 1):
+    try:
+      with open(filepath, "rb") as doc:
+        response = requests.post(
+            url,
+            data={"chat_id": chat_id, "caption": caption},
+            files={"document": (os.path.basename(filepath), doc)},
+            timeout=60,
+        )
 
-  print("✅ تم إرسال ملف الإكسل إلى تلغرام بنجاح.")
+      if response.status_code == 200:
+        print("✅ تم إرسال ملف الإكسل إلى تلغرام بنجاح.")
+        return
+
+      print(
+          f"⚠️ محاولة {attempt}/{max_retries} فشلت بكود {response.status_code}:"
+          f" {response.text}"
+      )
+    except requests.exceptions.RequestException as e:
+      print(f"⚠️ انقطع الاتصال في المحاولة {attempt}/{max_retries}: {e}")
+
+    if attempt < max_retries:
+      wait_sec = attempt * 3
+      print(f"⏳ إعادة المحاولة بعد {wait_sec} ثوانٍ...")
+      time.sleep(wait_sec)
+
+  raise RuntimeError(
+      f"فشل إرسال الملف إلى تلغرام بعد {max_retries} محاولات متتالية."
+  )
 
 
 if __name__ == "__main__":
