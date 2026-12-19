@@ -1,0 +1,28 @@
+name: فحص صحة البيانات واكتشاف الأيام الناقصة
+
+on:
+  workflow_dispatch:
+  schedule:
+    # يعمل تلقائياً كل يوم سبت الساعة 12:00 ظهراً بتوقيت نيويورك لمراجعة الأسبوع بالكامل
+    - cron: '0 17 * * 6'
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تحميل المستودع
+        uses: actions/checkout@v4
+
+      - name: إعداد بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: تثبيت requests
+        run: pip install --quiet requests
+
+      - name: تشغيل فحص صحة البيانات
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/audit-data-health.py
