@@ -23,7 +23,7 @@ on:
         default: "true"
 
 concurrency:
-  group: nasdaq-repo-writes
+  group: excel-export-job
   cancel-in-progress: false
 
 jobs:
@@ -37,14 +37,14 @@ jobs:
       - name: فحص سريع هل يوجد يوم جديد قبل تثبيت المكتبات
         id: check
         run: |
-          LATEST=$(ls -1 daily-data/*.json 2>/dev/null | sort | tail -n 1 | xargs -r basename -s .json)
+          LATEST=$(ls -1 daily-data/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json 2>/dev/null | sort | tail -n 1 | xargs -r basename -s .json)
           SENT=""
           if [ -f "excel-sent-state.json" ]; then
             SENT=$(grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' excel-sent-state.json | head -n 1 || true)
           fi
           echo "latest=$LATEST"
           echo "sent=$SENT"
-          if [ "${{ inputs.force }}" = "true" ] || [ "$LATEST" != "$SENT" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ inputs.force }}" = "true" ] || [ "$LATEST" != "$SENT" ]; then
             echo "should_run=true" >> $GITHUB_OUTPUT
           else
             echo "should_run=false" >> $GITHUB_OUTPUT
@@ -66,7 +66,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          FORCE_SEND: ${{ inputs.force || 'false' }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          FORCE_SEND: ${{ inputs.force }}
         run: python export-liquid-excel.py
 
       - name: حفظ سجل آخر يوم تم إرساله
