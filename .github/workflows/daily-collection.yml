@@ -62,7 +62,7 @@ jobs:
 
       - name: تثبيت المكتبات المطلوبة
         if: steps.gate.outputs.run == 'true'
-        run: pip install --quiet requests numpy pandas openpyxl
+        run: pip install --quiet requests numpy pandas openpyxl yfinance
 
       - name: جلب قائمة رموز NASDAQ/NYSE (لقطة الحجم بعد الإغلاق)
         if: steps.gate.outputs.run == 'true'
@@ -90,6 +90,11 @@ jobs:
         env:
           MARKET_DATE: ${{ steps.gate.outputs.market_date }}
         run: python scripts/merge-and-cleanup.py
+
+      - name: تعبئة حجم التداول (volume) من Yahoo Finance للأسهم الناقصة
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        run: python scripts/fill-volume-yahoo.py
 
       - name: تحديث RSI لكل السوق (والقائمة المركزية الشهرية)
         if: steps.gate.outputs.run == 'true'
