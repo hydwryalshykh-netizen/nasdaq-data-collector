@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import re
 import time
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -15,9 +16,19 @@ RSI_PERIOD = 14
 # ============================================
 
 
+def get_valid_daily_files():
+    """جلب ملفات الجلسات بصيغة YYYY-MM-DD.json فقط ومرتبة تصاعدياً."""
+    all_files = glob.glob(os.path.join(DAILY_DATA_DIR, "*.json"))
+    valid_files = [
+        f for f in all_files
+        if re.match(r"^\d{4}-\d{2}-\d{2}\.json$", os.path.basename(f))
+    ]
+    return sorted(valid_files)
+
+
 def get_latest_available_date():
-    """جلب أحدث تاريخ موجود في مجلد daily-data بسرعة قبل أي معالجة."""
-    files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
+    """جلب أحدث تاريخ جلسة حقيقي في مجلد daily-data."""
+    files = get_valid_daily_files()
     if not files:
         return None
     return os.path.splitext(os.path.basename(files[-1]))[0]
@@ -142,10 +153,10 @@ def analyze_rsi_zones(rsi_points):
 
 
 def load_daily_history():
-    """قراءة جميع ملفات daily-data من مفتاح records."""
-    files = sorted(glob.glob(os.path.join(DAILY_DATA_DIR, "*.json")))
+    """قراءة جميع ملفات daily-data المؤرخة من مفتاح records."""
+    files = get_valid_daily_files()
     if not files:
-        raise FileNotFoundError(f"لا توجد ملفات JSON داخل المجلد: {DAILY_DATA_DIR}")
+        raise FileNotFoundError(f"لا توجد ملفات جلسات بصيغة YYYY-MM-DD.json داخل: {DAILY_DATA_DIR}")
 
     symbols_history = {}
     latest_market_date = None
@@ -161,6 +172,8 @@ def load_daily_history():
             records = payload
         else:
             records = []
+
+        valid_records_in_file = 0
 
         for item in records:
             if not isinstance(item, dict):
@@ -178,6 +191,8 @@ def load_daily_history():
 
             if vol_int <= 0:
                 continue
+
+            valid_records_in_file += 1
 
             if sym not in symbols_history:
                 symbols_history[sym] = {
@@ -197,7 +212,8 @@ def load_daily_history():
                 symbols_history[sym]["dates"].append(date_str)
                 symbols_history[sym]["closes"].append(close_float)
 
-        latest_market_date = date_str
+        if valid_records_in_file > 0:
+            latest_market_date = date_str
 
     return symbols_history, latest_market_date
 
@@ -374,19 +390,28 @@ def send_telegram_document(filepath, caption, max_retries=5):
 
 
 if __name__ == "__main__":
-    force_send = os.environ.get("FORCE_SEND", "false").lower() == "true"
+    event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+    force_env = os.environ.get("FORCE_SEND", "false").lower() == "true"
+    is_manual = (event_name == "workflow_dispatch") or force_env
+
     latest_avail = get_latest_available_date()
     last_sent = get_last_sent_date()
 
+    print(f"📌 نوع التشغيل: {event_name} | يدوي/إجباري: {is_manual} | أحدث ملف: {latest_avail} | آخر مُرسل: {last_sent}")
+
     if not latest_avail:
-        print("⚠️ لا توجد ملفات في daily-data حالياً.")
+        print("⚠️ لا توجد ملفات بصيغة YYYY-MM-DD.json في daily-data حالياً.")
         exit(0)
 
-    if not force_send and latest_avail == last_sent:
+    if not is_manual and latest_avail == last_sent:
         print(f"⏭️ تم إرسال إكسل يوم {latest_avail} مسبقاً، لا يوجد يوم جديد.")
         exit(0)
 
     rows, latest_date = build_rows()
+    if not rows:
+        print("⚠️ لم يتم العثور على بيانات صالحة لبناء الجدول.")
+        exit(0)
+
     export_to_excel(rows, OUTPUT_EXCEL)
 
     red_count = sum(1 for r in rows if r["الحالة"] == "أحمر")
