@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T03:53:25.577743",
-  "total_symbols": 8422,
+  "fetched_at": "2026-12-18T19:52:58.139875",
+  "total_symbols": 8426,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -8130,6 +8130,19 @@
     {
       "symbol": "BELFB",
       "name": "Bel Fuse Inc. - Class B Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "BELW",
+      "name": "Airo Bellwether ETF",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -23611,6 +23624,19 @@
       "industry": null
     },
     {
+      "symbol": "FFM",
+      "name": "Fairmount Biotech Opportunities Corp. - Class A Ordinary Shares",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "FFR",
       "name": "FF EAI Robotics Ecosystem Inc. - Common Stock",
       "last_sale": null,
@@ -36964,6 +36990,19 @@
     {
       "symbol": "LARK",
       "name": "Landmark Bancorp Inc. - Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "LARSU",
+      "name": "Laris Growth Acquisition Corp. - Units",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -56503,6 +56542,19 @@
     {
       "symbol": "RVSNW",
       "name": "Rail Vision Ltd. - Warrant",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "RW",
+      "name": "Rainwater Equity ETF",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
