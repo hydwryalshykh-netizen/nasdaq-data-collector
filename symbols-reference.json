@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T19:52:58.139875",
-  "total_symbols": 8426,
+  "fetched_at": "2026-12-21T21:51:36.606223",
+  "total_symbols": 8420,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -330,6 +330,19 @@
     {
       "symbol": "AASE",
       "name": "Agassi Sports Entertainment Corp. - Common stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "AATD",
+      "name": "Serapha Bio, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -1500,19 +1513,6 @@
     {
       "symbol": "ADSE",
       "name": "ADS-TEC ENERGY PLC - Ordinary Shares",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "ADSEW",
-      "name": "ADS-TEC ENERGY PLC - Warrant",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -4215,6 +4215,19 @@
       "industry": null
     },
     {
+      "symbol": "ANGG",
+      "name": "SEI Ang Research Enhanced U.S. Large Cap Growth ETF",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "ANGH",
       "name": "Anghami Inc. - Ordinary Shares",
       "last_sale": null,
@@ -4282,6 +4295,19 @@
     {
       "symbol": "ANGU",
       "name": "SEI Ang Research Enhanced U.S. Large Cap ETF",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "ANGV",
+      "name": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -9820,19 +9846,6 @@
     {
       "symbol": "BOKF",
       "name": "BOK Financial Corporation - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "BOLD",
-      "name": "Boundless Bio, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -16175,19 +16188,6 @@
       "industry": null
     },
     {
-      "symbol": "CRIS",
-      "name": "Curis, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "CRMD",
       "name": "CorMedix Inc. - Common Stock",
       "last_sale": null,
@@ -20935,6 +20935,19 @@
     {
       "symbol": "ENGS",
       "name": "Energys Group Limited - Ordinary Shares",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "ENGY",
+      "name": "Expion Energy, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -27487,19 +27500,6 @@
     {
       "symbol": "GLBS",
       "name": "Globus Maritime Limited - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "GLCR",
-      "name": "GlacierShares Nasdaq Iceland ETF",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -37092,19 +37092,6 @@
       "industry": null
     },
     {
-      "symbol": "LAWR",
-      "name": "Robot Consulting Co., Ltd. - ADS",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "LBGJ",
       "name": "Li Bang International Corporation Inc. - Class A Ordinary Shares",
       "last_sale": null,
@@ -38797,19 +38784,6 @@
     {
       "symbol": "LRCX",
       "name": "Lam Research Corporation - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "LRE",
-      "name": "Lead Real Estate Co., Ltd - American Depositary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -41176,19 +41150,6 @@
     {
       "symbol": "MKTW",
       "name": "MarketWise, Inc. - Class A Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "MKTX",
-      "name": "MarketAxess Holdings, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -44607,7 +44568,7 @@
     },
     {
       "symbol": "NIVF",
-      "name": "NewGenIvf Group Limited - Class A Ordinary Shares",
+      "name": "NewGen Global Limited - Class A Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -44620,7 +44581,7 @@
     },
     {
       "symbol": "NIVFW",
-      "name": "NewGenIvf Group Limited - Warrants",
+      "name": "NewGen Global Limited - Warrants",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -57970,19 +57931,6 @@
       "industry": null
     },
     {
-      "symbol": "SEPQ",
-      "name": "STF Tactical Growth & Income ETF",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "SERA",
       "name": "Sera Prognostics, Inc. - Class A Common Stock",
       "last_sale": null,
@@ -65406,19 +65354,6 @@
       "industry": null
     },
     {
-      "symbol": "TUG",
-      "name": "STF Tactical Growth ETF",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "TULP",
       "name": "Bloomia Holdings, Inc. - Common Stock",
       "last_sale": null,
@@ -71193,19 +71128,6 @@
     {
       "symbol": "XPEL",
       "name": "XPEL, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "XPON",
-      "name": "Expion Energy, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -79500,45 +79422,6 @@
     {
       "symbol": "CHH",
       "name": "Choice Hotels International, Inc. Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "CHMI",
-      "name": "Cherry Hill Mortgage Investment Corporation Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "CHMI$A",
-      "name": "Cherry Hill Mortgage Investment Corporation 8.20% Series A Cumulative Redeemable Preferred Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "CHMI$B",
-      "name": "Cherry Hill Mortgage Investment Corporation 8.250% Series B Fixed-to-Floating Rate Cumulative Redeemable Preferred Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -93616,6 +93499,32 @@
       "industry": null
     },
     {
+      "symbol": "MITT$D",
+      "name": "TPG Mortgage Investment Trust, Inc. 8.20% Series D Cumulative Redeemable Preferred Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "MITT$E",
+      "name": "TPG Mortgage Investment Trust, Inc. 8.250% Series E Floating Rate Cumulative Redeemable Preferred Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "MIY",
       "name": "Blackrock MuniYield Michigan Quality Fund, Inc. Common Stock",
       "last_sale": null,
@@ -96335,6 +96244,19 @@
     {
       "symbol": "NTST",
       "name": "NetSTREIT Corp. Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "NTZ",
+      "name": "Natuzzi S.p.A. American Depositary Shares (each representing five Ordinary Shares)",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -103809,7 +103731,7 @@
     },
     {
       "symbol": "SRV",
-      "name": "NXG Cushing Midstream Energy Fund Common Shares of Beneficial Interest",
+      "name": "NXG Cushing Energy Infrastructure Fund Common Shares of Beneficial Interest",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
