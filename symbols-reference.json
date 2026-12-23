@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-21T21:51:36.606223",
+  "fetched_at": "2026-12-22T20:43:13.361139",
   "total_symbols": 8420,
   "symbols": [
     {
@@ -20298,6 +20298,19 @@
     {
       "symbol": "EGGQ",
       "name": "NestYield Visionary ETF",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "EGGZ",
+      "name": "NestYield Active Treasury Income ETF",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -50236,7 +50249,7 @@
     },
     {
       "symbol": "PHOE",
-      "name": "Phoenix Asia Holdings Limited - Ordinary Shares",
+      "name": "Phoenix Asia Holdings Limited - Class A Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -58634,7 +58647,7 @@
     },
     {
       "symbol": "SILO",
-      "name": "Silo Pharma, Inc. - Common Stock",
+      "name": "Silo Innovations, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -82997,19 +83010,6 @@
     {
       "symbol": "ECC$D",
       "name": "Eagle Point Credit Company 6.75% Series D Preferred Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "ECCC",
-      "name": "Eagle Point Credit Company 6.50% Series C Term Preferred Stock due 2031",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
