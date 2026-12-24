@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-22T20:43:13.361139",
-  "total_symbols": 8420,
+  "fetched_at": "2026-12-23T20:49:35.927521",
+  "total_symbols": 8419,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -7622,7 +7622,7 @@
     },
     {
       "symbol": "BCCQ",
-      "name": "Bleichroeder Acquisition Corp. III - Class A Ordinary Shares",
+      "name": "Inflection Point Mach X Bleichroeder Corp - Class A Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -7635,7 +7635,7 @@
     },
     {
       "symbol": "BCCQU",
-      "name": "Bleichroeder Acquisition Corp. III - Units",
+      "name": "Inflection Point Mach X Bleichroeder Corp - Units",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -7648,7 +7648,7 @@
     },
     {
       "symbol": "BCCQW",
-      "name": "Bleichroeder Acquisition Corp. III - Warrant",
+      "name": "Inflection Point Mach X Bleichroeder Corp - Warrant",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -16645,19 +16645,6 @@
     {
       "symbol": "CSQ",
       "name": "Calamos Strategic Total Return Fund - Closed End Fund",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "CSTE",
-      "name": "Caesarstone Ltd. - Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -53108,6 +53095,32 @@
       "industry": null
     },
     {
+      "symbol": "QNDB",
+      "name": "State Street Nasdaq 100 Laddered 10% Buffer ETF",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "QNDP",
+      "name": "State Street Nasdaq Equity Premium Yield ETF",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "QNDX",
       "name": "State Street SPDR Portfolio Nasdaq 100 ETF",
       "last_sale": null,
@@ -53980,7 +53993,7 @@
     },
     {
       "symbol": "RACC",
-      "name": "Research Alliance Corporation III - Class A Ordinary Shares",
+      "name": "Oak Hill Bio Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -73701,7 +73714,7 @@
     },
     {
       "symbol": "AIN",
-      "name": "Albany International Corporation Common Stock",
+      "name": "Albany Innovative Materials, Inc. Class A Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -76600,7 +76613,7 @@
     },
     {
       "symbol": "BEP",
-      "name": "Brookfield Renewable Partners L.P. Limited Partnership Units",
+      "name": "Brookfield Renewable Partners Inc. Class A Subordinate Voting Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -76612,21 +76625,8 @@
       "industry": null
     },
     {
-      "symbol": "BEP$A",
+      "symbol": "BEPF$A",
       "name": "Brookfield Renewable Partners L.P. 5.25% Class A Preferred Limited Partnership Units, Series 17",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "BEPC",
-      "name": "Brookfield Renewable Corporation Brookfield Renewable Corporation Class A Subordinate Voting Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -78694,19 +78694,6 @@
     {
       "symbol": "CAAP",
       "name": "Corporacion America Airports SA Common Shares",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "CABO",
-      "name": "Cable One, Inc. Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -92342,19 +92329,6 @@
       "industry": null
     },
     {
-      "symbol": "LVWR",
-      "name": "LiveWire Group, Inc. Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "LW",
       "name": "Lamb Weston Holdings, Inc. Common Stock",
       "last_sale": null,
@@ -101340,6 +101314,19 @@
     {
       "symbol": "RWT$A",
       "name": "Redwood Trust, Inc. 10.00% Series A Fixed-Rate Reset Cumulative Redeemable Preferred Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "RWT$B",
+      "name": "Redwood Trust, Inc. 12.00% Junior Series B Participating Cumulative Redeemable Preferred Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
