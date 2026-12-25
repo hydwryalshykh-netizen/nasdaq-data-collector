@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-23T20:49:35.927521",
-  "total_symbols": 8419,
+  "fetched_at": "2026-12-24T20:44:21.463234",
+  "total_symbols": 8418,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -7621,45 +7621,6 @@
       "industry": null
     },
     {
-      "symbol": "BCCQ",
-      "name": "Inflection Point Mach X Bleichroeder Corp - Class A Ordinary Shares",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "BCCQU",
-      "name": "Inflection Point Mach X Bleichroeder Corp - Units",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "BCCQW",
-      "name": "Inflection Point Mach X Bleichroeder Corp - Warrant",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "BCDA",
       "name": "BioCardia, Inc. - Common Stock",
       "last_sale": null,
@@ -10093,19 +10054,6 @@
     {
       "symbol": "BPYPP",
       "name": "Brookfield Property Partners L.P. - 6.50% Class A Cumulative Redeemable Perpetual Preferred Units",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "BRAG",
-      "name": "Bragg Gaming Group Inc. - Common Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -34076,6 +34024,45 @@
       "industry": null
     },
     {
+      "symbol": "IPXX",
+      "name": "Inflection Point Mach X Bleichroeder Corp - Class A Ordinary Shares",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "IPXXU",
+      "name": "Inflection Point Mach X Bleichroeder Corp - Units",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "IPXXW",
+      "name": "Inflection Point Mach X Bleichroeder Corp - Warrant",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "IQ",
       "name": "iQIYI, Inc. - American Depositary Shares",
       "last_sale": null,
@@ -46439,6 +46426,19 @@
       "industry": null
     },
     {
+      "symbol": "OAKH",
+      "name": "Oak Hill Bio Inc. - Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "OBA",
       "name": "Oxley Bridge Acquisition Limited - Class A Ordinary Shares",
       "last_sale": null,
@@ -53981,19 +53981,6 @@
     {
       "symbol": "RAA",
       "name": "SMI 3Fourteen REAL Asset Allocation ETF",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "RACC",
-      "name": "Oak Hill Bio Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
