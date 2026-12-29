@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-24T20:44:21.463234",
-  "total_symbols": 8418,
+  "fetched_at": "2026-12-28T22:58:38.737621",
+  "total_symbols": 8413,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -3734,6 +3734,19 @@
       "industry": null
     },
     {
+      "symbol": "AMBX",
+      "name": "Ambros Therapeutics, Inc.  - Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "AMCI",
       "name": "AMC Robotics Corporation - Common Stock",
       "last_sale": null,
@@ -6960,6 +6973,19 @@
     {
       "symbol": "AXINU",
       "name": "Axiom Intelligence Acquisition Corp 1 - Units",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "AXMVV",
+      "name": "Axiom Solutions International, Inc. - Common Stock When Issued",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -20374,6 +20400,32 @@
       "industry": null
     },
     {
+      "symbol": "EIGQ",
+      "name": "EigenQ Holdings, Inc. - Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "EIGQW",
+      "name": "EigenQ Holdings, Inc. - Warrants",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "EIKN",
       "name": "Eikon Therapeutics, Inc. - Common Stock",
       "last_sale": null,
@@ -22688,19 +22740,6 @@
       "industry": null
     },
     {
-      "symbol": "FBLG",
-      "name": "FibroBiologics, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "FBLL",
       "name": "Football Manager SPAC Inc. - Class A ordinary shares",
       "last_sale": null,
@@ -24237,6 +24276,19 @@
     {
       "symbol": "FLEX",
       "name": "Flex Ltd. - Ordinary Shares",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "FLEXV",
+      "name": "Flex Ltd. - Ex Distribution When Issued Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -26005,19 +26057,6 @@
     {
       "symbol": "FVNNR",
       "name": "Future Vision II Acquisition Corporation - Right",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "FVNNU",
-      "name": "Future Vision II Acquisition Corporation - Units",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -30553,19 +30592,6 @@
       "industry": null
     },
     {
-      "symbol": "HOWL",
-      "name": "Werewolf Therapeutics, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "HOYY",
       "name": "GraniteShares YieldBOOST HOOD ETF",
       "last_sale": null,
@@ -30839,19 +30865,6 @@
       "industry": null
     },
     {
-      "symbol": "HTCO",
-      "name": "High-Trend International Group - Class A Ordinary Shares",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "HTCR",
       "name": "Heartcore Enterprises, Inc. - Common Stock",
       "last_sale": null,
@@ -30880,6 +30893,19 @@
     {
       "symbol": "HTHT",
       "name": "H World Group Limited - American Depositary Shares",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "HTI",
+      "name": "High-Trend International Group - Class A Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -42552,6 +42578,19 @@
       "industry": null
     },
     {
+      "symbol": "MTXL",
+      "name": "Eos SENOLYTIX, Inc.  - Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "MU",
       "name": "Micron Technology, Inc. - Common Stock",
       "last_sale": null,
@@ -46181,19 +46220,6 @@
     {
       "symbol": "NXGL",
       "name": "NexGel, Inc - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "NXGLW",
-      "name": "NexGel, Inc - Warrant",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -52419,19 +52445,6 @@
       "industry": null
     },
     {
-      "symbol": "PULM",
-      "name": "Pulmatrix, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "PUR",
       "name": "Defiance Daily Target 2X Long PURR ETF",
       "last_sale": null,
@@ -56566,19 +56579,6 @@
       "industry": null
     },
     {
-      "symbol": "RWAYL",
-      "name": "Runway Growth Finance Corp. - 7.50% Notes due 2027",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "RWAYM",
       "name": "Runway Growth Finance Corp. - 7.75% Notes Due 2031",
       "last_sale": null,
@@ -59011,7 +59011,7 @@
     },
     {
       "symbol": "SLBT",
-      "name": "SL Science Holding Limited - Ordinary Shares",
+      "name": "SL Science Holding Limited - Class A Ordinary Shares",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -59532,19 +59532,6 @@
     {
       "symbol": "SMTC",
       "name": "Semtech Corporation - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "SMTI",
-      "name": "Sanara MedTech Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -61625,45 +61612,6 @@
     {
       "symbol": "SVA",
       "name": "Sinovac Biotech, Ltd. - Ordinary Shares (Antigua/Barbudo)",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "SVAQ",
-      "name": "Silicon Valley Acquisition Corp. - Class A Ordinary Shares",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "SVAQU",
-      "name": "Silicon Valley Acquisition Corp. - Units",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "SVAQW",
-      "name": "Silicon Valley Acquisition Corp. - Warrants",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -66485,19 +66433,6 @@
       "industry": null
     },
     {
-      "symbol": "UPLD",
-      "name": "Upland Software, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "UPST",
       "name": "Upstart Holdings, Inc. - Common stock",
       "last_sale": null,
@@ -68541,19 +68476,6 @@
     {
       "symbol": "VRM",
       "name": "Vroom, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "VRNS",
-      "name": "Varonis Systems, Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -71205,7 +71127,7 @@
     },
     {
       "symbol": "XRPI",
-      "name": "Volatility Shares Trust XRP ETF",
+      "name": "XRP ETF",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -75599,7 +75521,7 @@
     },
     {
       "symbol": "AWP",
-      "name": "abrdn Global Premier Properties Fund Common Shares of Beneficial Interest",
+      "name": "Aberdeen World Property Fund Common Shares of Beneficial Interest",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -80657,19 +80579,6 @@
     {
       "symbol": "CPA",
       "name": "Copa Holdings, S.A. Class A Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "CPAC",
-      "name": "Cementos Pacasmayo S.A.A. American Depositary Shares (Each representing five Common Shares)",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -90680,6 +90589,19 @@
     {
       "symbol": "KBR",
       "name": "KBR, Inc. Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "KBR.V",
+      "name": "KBR, Inc. Common Stock When-Issued",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -106124,6 +106046,19 @@
     {
       "symbol": "TYL",
       "name": "Tyler Technologies, Inc. Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "TZIC.V",
+      "name": "Trinzic, Inc. Common Stock When-Issued",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
