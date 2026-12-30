@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-28T22:58:38.737621",
-  "total_symbols": 8413,
+  "fetched_at": "2026-12-29T21:10:44.072099",
+  "total_symbols": 8408,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -27667,6 +27667,19 @@
       "industry": null
     },
     {
+      "symbol": "GLTK",
+      "name": "GlobalTech Corporation - Common Stock",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
       "symbol": "GLUE",
       "name": "Monte Rosa Therapeutics, Inc. - Common Stock",
       "last_sale": null,
@@ -40693,19 +40706,6 @@
       "industry": null
     },
     {
-      "symbol": "MFICL",
-      "name": "MidCap Financial Investment Corporation - 8.00% Notes due 2028",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "MFIG",
       "name": "Motley Fool Innovative Growth ETF",
       "last_sale": null,
@@ -45321,19 +45321,6 @@
       "industry": null
     },
     {
-      "symbol": "NSLRL",
-      "name": "Neostellar Capital Corp. - 6.00% Notes due 2026",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "NSPR",
       "name": "InspireMD Inc. - Common Stock",
       "last_sale": null,
@@ -46623,19 +46610,6 @@
     {
       "symbol": "OCCIM",
       "name": "OFS Credit Company, Inc. - 7.875% Series F Term Preferred Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "OCCIN",
-      "name": "OFS Credit Company, Inc. - 5.25% Series E Term Preferred Stock Due 2026",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -55307,19 +55281,6 @@
     {
       "symbol": "RILY",
       "name": "BRC Group Holdings, Inc. - Common Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "RILYG",
-      "name": "BRC Group Holdings, Inc. - 5.00% Senior Notes due 2026",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
@@ -73739,19 +73700,6 @@
       "industry": null
     },
     {
-      "symbol": "AKAF",
-      "name": "The Frontier Economic Fund",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
       "symbol": "AKO.A",
       "name": "Embotelladora Andina S.A. Common Stock",
       "last_sale": null,
@@ -92006,19 +91954,6 @@
     {
       "symbol": "LOB$B",
       "name": "Live Oak Bancshares, Inc. Depositary Shares, Each Representing a 1/40th Interest in a Share of 8.750% Fixed Rate Series B Non-Cumulative Perpetual Preferred Stock",
-      "last_sale": null,
-      "net_change": null,
-      "change_percent": null,
-      "market_cap": 0.0,
-      "country": "United States",
-      "ipo_year": null,
-      "volume": 0,
-      "sector": null,
-      "industry": null
-    },
-    {
-      "symbol": "LOCL",
-      "name": "Local Bounti Corporation Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
