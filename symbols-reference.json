@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-30T20:55:06.640705",
-  "total_symbols": 8408,
+  "fetched_at": "2026-12-31T21:06:03.048318",
+  "total_symbols": 8409,
   "symbols": [
     {
       "symbol": "AAAP",
@@ -37705,6 +37705,19 @@
     {
       "symbol": "LGCL",
       "name": "Lucas GC Limited - Class A Ordinary Shares",
+      "last_sale": null,
+      "net_change": null,
+      "change_percent": null,
+      "market_cap": 0.0,
+      "country": "United States",
+      "ipo_year": null,
+      "volume": 0,
+      "sector": null,
+      "industry": null
+    },
+    {
+      "symbol": "LGCY",
+      "name": "Legacy Education Inc. - Common Stock",
       "last_sale": null,
       "net_change": null,
       "change_percent": null,
